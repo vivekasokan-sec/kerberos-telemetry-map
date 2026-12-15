@@ -1,0 +1,29 @@
+title: "File create of a Kerberos ccache name"
+id: 91563a17-4bb3-52b2-9518-7da871d07376
+status: experimental
+description: "Sysmon Event ID 11 TargetFilename contains krb5cc_ or ends with krb5.ccache."
+author: Vivek Asokan
+license: Apache-2.0
+date: 2026-12-15
+references:
+    - "https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon"
+    - "https://learn.microsoft.com/en-us/windows/security/operating-system-security/sysmon/sysmon-configuration-files"
+    - "https://attack.mitre.org/techniques/T1558/005/"
+    - "https://attack.mitre.org/detectionstrategies/DET0024/"
+tags:
+    - attack.credential_access
+    - attack.t1558.005
+falsepositives:
+    - "A developer or test file that uses those name fragments."
+level: low
+logsource:
+    product: windows
+    category: file_event
+detection:
+    selection_uid:
+        EventID: 11
+        TargetFilename|contains: krb5cc_
+    selection_file:
+        EventID: 11
+        TargetFilename|endswith: krb5.ccache
+    condition: 1 of selection_*

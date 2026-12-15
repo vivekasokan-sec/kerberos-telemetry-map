@@ -1,0 +1,12 @@
+name: Feature request
+description: A change to the catalog, the score, or the docs
+title: "[feature] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What should change
+      description: Name the event, field, and the public Microsoft or ATT&CK page. Do not include a procedure for forging a ticket.
+    validations:
+      required: true

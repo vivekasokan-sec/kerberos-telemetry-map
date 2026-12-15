@@ -1,0 +1,19 @@
+name: Bug
+description: The tool failed on a local file
+title: "[bug] "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: Include the command, the exit code, and the error line. Use a synthetic event or the sample files.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Output of `python3 -m kerberos_telemetry_map --version` and `python3 --version`.
+    validations:
+      required: true

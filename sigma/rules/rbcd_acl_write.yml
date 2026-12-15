@@ -1,0 +1,30 @@
+title: "msDS-AllowedToActOnBehalfOfOtherIdentity value added"
+id: 00d7be33-f7ad-5da3-9e96-71fac00107f6
+status: experimental
+description: "5136 Value Added for msDS-AllowedToActOnBehalfOfOtherIdentity, the resource-based delegation ACL. OperationType %%14674 is the XML form of Value Added."
+author: Vivek Asokan
+license: Apache-2.0
+date: 2026-12-15
+references:
+    - "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-5136"
+    - "https://learn.microsoft.com/en-us/windows/win32/adschema/a-msds-allowedtoactonbehalfofotheridentity"
+    - "https://learn.microsoft.com/en-us/powershell/scripting/security/remoting/ps-remoting-second-hop?view=powershell-7.6"
+    - "https://attack.mitre.org/techniques/T1098/"
+tags:
+    - attack.persistence
+    - attack.privilege_escalation
+    - attack.t1098
+falsepositives:
+    - "An administrator configuring resource-based constrained delegation."
+level: high
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: 5136
+        AttributeLDAPDisplayName: msDS-AllowedToActOnBehalfOfOtherIdentity
+        OperationType:
+            - "%%14674"
+            - Value Added
+    condition: selection

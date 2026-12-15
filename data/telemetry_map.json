@@ -1,0 +1,2363 @@
+{
+  "name": "kerberos-telemetry-map",
+  "version": "0.1.0",
+  "author": "Vivek Asokan",
+  "accessed": "2026-12-15",
+  "notes": [
+    "TicketEncryptionType values follow 4768/4769 Table 4 and MS-KILE. The advertised-etypes hex column, which prints decimal 23 as 0x18, is not used.",
+    "TicketOptions bits are MSB-0, matching Microsoft's 0x40810010 example and RFC 4120.",
+    "XML field names are used. 4769 Failure Code is Status. Transited Services is TransmittedServices.",
+    "Absence joins, bitwise tests, and field-to-field comparisons are not emitted as Sigma."
+  ],
+  "subcategories": [
+    {
+      "id": "kerberos_authentication_service",
+      "category": "Account Logon",
+      "name": "Kerberos Authentication Service",
+      "guid": "{0CCE9242-69AE-11D9-BED3-505054503030}",
+      "scope": "domain_controller",
+      "events": [
+        "4768",
+        "4771",
+        "4772"
+      ],
+      "source": "https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpac/77878370-0712-47cd-997d-b07053429f6d"
+    },
+    {
+      "id": "kerberos_service_ticket_operations",
+      "category": "Account Logon",
+      "name": "Kerberos Service Ticket Operations",
+      "guid": "{0CCE9240-69AE-11D9-BED3-505054503030}",
+      "scope": "domain_controller",
+      "events": [
+        "4769",
+        "4770"
+      ],
+      "source": "https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpac/77878370-0712-47cd-997d-b07053429f6d"
+    },
+    {
+      "id": "logon",
+      "category": "Logon/Logoff",
+      "name": "Logon",
+      "guid": "{0CCE9215-69AE-11D9-BED3-505054503030}",
+      "scope": "accessed_computer",
+      "events": [
+        "4624",
+        "4625",
+        "4648"
+      ],
+      "source": "https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpac/77878370-0712-47cd-997d-b07053429f6d"
+    },
+    {
+      "id": "directory_service_changes",
+      "category": "DS Access",
+      "name": "Directory Service Changes",
+      "guid": "{0CCE923C-69AE-11D9-BED3-505054503030}",
+      "scope": "domain_controller",
+      "events": [
+        "5136"
+      ],
+      "source": "https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpac/77878370-0712-47cd-997d-b07053429f6d"
+    }
+  ],
+  "techniques": [
+    {
+      "id": "kerberoasting",
+      "name": "Kerberoasting",
+      "summary": "A caller with a TGT can request service tickets from a domain controller. ATT&CK describes tickets encrypted with RC4 (etype 23) as material that can be guessed offline. On the version-2 4769 event, ServiceAvailableKeys lists keys stored for the service. This map alerts only when one client address receives RC4 or export-grade RC4 tickets for three or more distinct non-machine services inside five minutes while an AES key is already available.",
+      "mitre": [
+        {
+          "id": "T1558.003",
+          "name": "Kerberoasting",
+          "tactic": "Credential Access",
+          "url": "https://attack.mitre.org/techniques/T1558/003/",
+          "relationship": "primary"
+        }
+      ],
+      "mitre_note": "DET0157 on the technique page cites 4769 and RC4 (0x17), plus an unusual number of service tickets. The count of three and the five-minute window are choices of this project, not a Microsoft constant. Offline guessing of a captured ticket is T1110.002 and leaves no Kerberos event.",
+      "audit": [
+        {
+          "subcategory_id": "kerberos_service_ticket_operations",
+          "success": true,
+          "failure": false,
+          "why": "4769 success audits are produced by Kerberos Service Ticket Operations"
+        }
+      ],
+      "limits": [
+        "AES-only service tickets (0x11 or 0x12) do not match.",
+        "A single RC4 service ticket is below the distinct-service threshold.",
+        "Event version 0 has no ServiceAvailableKeys field, so the downgrade test cannot run.",
+        "Legacy applications that request RC4 for several services inside the window still match."
+      ],
+      "sources": [
+        {
+          "title": "4769(S, F)",
+          "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4769",
+          "accessed": "2026-12-15"
+        },
+        {
+          "title": "T1558.003 Kerberoasting",
+          "url": "https://attack.mitre.org/techniques/T1558/003/",
+          "accessed": "2026-12-15"
+        },
+        {
+          "title": "MS-KILE encryption types",
+          "url": "https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/b3fa11e2-a878-4734-a9e2-2d77a5a06108",
+          "accessed": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "id": "asrep_roasting",
+      "name": "AS-REP roasting",
+      "summary": "Accounts can be configured not to require Kerberos preauthentication. Microsoft's 4768 monitoring guidance says Pre-Authentication Type 0 means preauthentication was not used, and that this setting is a security risk. A separate 5136 analytic watches userAccountControl gain ADS_UF_DONT_REQUIRE_PREAUTH. Event 4771 is not generated for accounts with that option set.",
+      "mitre": [
+        {
+          "id": "T1558.004",
+          "name": "AS-REP Roasting",
+          "tactic": "Credential Access",
+          "url": "https://attack.mitre.org/techniques/T1558/004/",
+          "relationship": "primary"
+        }
+      ],
+      "mitre_note": "The technique page describes AS requests without preauthentication and recommends auditing accounts that have preauthentication disabled. There is no separate ATT&CK id for the directory-attribute change.",
+      "audit": [
+        {
+          "subcategory_id": "kerberos_authentication_service",
+          "success": true,
+          "failure": false,
+          "why": "4768 is a success audit under Kerberos Authentication Service"
+        },
+        {
+          "subcategory_id": "directory_service_changes",
+          "success": true,
+          "failure": false,
+          "why": "5136 requires Directory Service Changes plus a write SACL on the attribute"
+        }
+      ],
+      "limits": [
+        "A legitimate account that must not use preauthentication produces 4768 with PreAuthType 0.",
+        "An authorized change that sets the userAccountControl bit produces 5136.",
+        "4771 cannot be used as the signal: Microsoft says it is not generated when the option is set.",
+        "ServiceName is matched as the exact text krbtgt, which is the success-event form on the 4768 page."
+      ],
+      "sources": [
+        {
+          "title": "4768(S, F)",
+          "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4768",
+          "accessed": "2026-12-15"
+        },
+        {
+          "title": "4771(F)",
+          "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4771",
+          "accessed": "2026-12-15"
+        },
+        {
+          "title": "userAccountControl bits",
+          "url": "https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/dd302fd1-0aa7-406b-ad91-2a6b35738557",
+          "accessed": "2026-12-15"
+        },
+        {
+          "title": "T1558.004 AS-REP Roasting",
+          "url": "https://attack.mitre.org/techniques/T1558/004/",
+          "accessed": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "id": "golden_ticket",
+      "name": "Golden ticket",
+      "summary": "ATT&CK describes a forged TGT created with the KRBTGT key, which is then used to request service tickets from the KDC. Version-2 auditing hashes the TGT a domain controller issued (4768 ResponseTicket) and the ticket a client presents with a service-ticket request (4769 RequestTicketHash). The analytic alerts when a successful non-krbtgt 4769 presents a hash that no 4768 in the same case issued. Ticket lifetime is not a field on these events.",
+      "mitre": [
+        {
+          "id": "T1558.001",
+          "name": "Golden Ticket",
+          "tactic": "Credential Access",
+          "url": "https://attack.mitre.org/techniques/T1558/001/",
+          "relationship": "primary"
+        }
+      ],
+      "mitre_note": "The technique page does not define a distinct sub-technique for diamond tickets. Diamond tickets are tracked here as a related entry that shares this hash gap.",
+      "audit": [
+        {
+          "subcategory_id": "kerberos_authentication_service",
+          "success": true,
+          "failure": false,
+          "why": "4768 is a success audit under Kerberos Authentication Service"
+        },
+        {
+          "subcategory_id": "kerberos_service_ticket_operations",
+          "success": true,
+          "failure": false,
+          "why": "4769 success audits are produced by Kerberos Service Ticket Operations"
+        }
+      ],
+      "limits": [
+        "The hash comparison needs 4768 ResponseTicket and 4769 RequestTicketHash. An event that omits those fields cannot be scored.",
+        "A TGT issued by a domain controller whose 4768 is not in the case looks the same.",
+        "RC4-only rules are not used. A forged TGT can still obtain an AES service ticket."
+      ],
+      "sources": [
+        {
+          "title": "4768(S, F), including ResponseTicket",
+          "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4768",
+          "accessed": "2026-12-15"
+        },
+        {
+          "title": "4769(S, F), including RequestTicketHash",
+          "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4769",
+          "accessed": "2026-12-15"
+        },
+        {
+          "title": "T1558.001 Golden Ticket",
+          "url": "https://attack.mitre.org/techniques/T1558/001/",
+          "accessed": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "id": "diamond_ticket",
+      "name": "Diamond ticket",
+      "summary": "Public research describes a diamond ticket as a TGT the KDC issued and that was then modified. The pages checked on 2026-12-15 do not give it an ATT&CK sub-technique. Because the bytes change, 4769 RequestTicketHash does not have to equal the earlier 4768 ResponseTicket. The same absent-hash analytic used for a golden ticket therefore also matches this shape. It does not prove which variant produced the mismatch.",
+      "mitre": [
+        {
+          "id": "T1558.001",
+          "name": "Golden Ticket",
+          "tactic": "Credential Access",
+          "url": "https://attack.mitre.org/techniques/T1558/001/",
+          "relationship": "nearest-existing-subtechnique"
+        }
+      ],
+      "mitre_note": "T1558's sub-technique list is Golden, Silver, Kerberoasting, AS-REP Roasting, and Ccache Files. Diamond is not among them. The Huntress note is context for why a prior 4768 can exist and still not match the presented hash.",
+      "audit": [
+        {
+          "subcategory_id": "kerberos_authentication_service",
+          "success": true,
+          "failure": false,
+          "why": "4768 is a success audit under Kerberos Authentication Service"
+        },
+        {
+          "subcategory_id": "kerberos_service_ticket_operations",
+          "success": true,
+          "failure": false,
+          "why": "4769 success audits are produced by Kerberos Service Ticket Operations"
+        }
+      ],
+      "limits": [
+        "No event field names the ticket a diamond ticket.",
+        "The analytic is shared with golden tickets and with incomplete 4768 collection."
+      ],
+      "sources": [
+        {
+          "title": "T1558 sub-techniques",
+          "url": "https://attack.mitre.org/techniques/T1558/",
+          "accessed": "2026-12-15"
+        },
+        {
+          "title": "4768 ResponseTicket",
+          "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4768",
+          "accessed": "2026-12-15"
+        },
+        {
+          "title": "4769 RequestTicketHash",
+          "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4769",
+          "accessed": "2026-12-15"
+        },
+        {
+          "title": "Huntress, diamond ticket research context",
+          "url": "https://www.huntress.com/blog/recutting-the-kerberos-diamond-ticket",
+          "accessed": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "id": "silver_ticket",
+      "name": "Silver ticket",
+      "summary": "ATT&CK states that a forged service ticket can be created without contacting the KDC, so a missing 4769 is expected rather than a positive DC event. The accessed computer records 4624. Microsoft documents Logon GUID as the value that ties that 4624 to 4769. The analytic alerts on a Kerberos network logon (Logon Type 3) with a non-zero Logon GUID when the case has no 4769 with the same GUID.",
+      "mitre": [
+        {
+          "id": "T1558.002",
+          "name": "Silver Ticket",
+          "tactic": "Credential Access",
+          "url": "https://attack.mitre.org/techniques/T1558/002/",
+          "relationship": "primary"
+        }
+      ],
+      "mitre_note": "Mapped only to T1558.002. The correlation is an absence test, not a positive ticket field.",
+      "audit": [
+        {
+          "subcategory_id": "logon",
+          "success": true,
+          "failure": false,
+          "why": "4624 is produced on the accessed computer by the Logon subcategory"
+        },
+        {
+          "subcategory_id": "kerberos_service_ticket_operations",
+          "success": true,
+          "failure": false,
+          "why": "4769 success audits are produced by Kerberos Service Ticket Operations"
+        }
+      ],
+      "limits": [
+        "If 4769 is not collected, every Kerberos network logon with a Logon GUID matches.",
+        "A zero Logon GUID is ignored. Microsoft says the field is then all zeros and was not captured.",
+        "Domain-controller Kerberos logs alone do not show the forged service ticket."
+      ],
+      "sources": [
+        {
+          "title": "T1558.002 Silver Ticket",
+          "url": "https://attack.mitre.org/techniques/T1558/002/",
+          "accessed": "2026-12-15"
+        },
+        {
+          "title": "4624 Logon GUID and Logon Type 3",
+          "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4624",
+          "accessed": "2026-12-15"
+        },
+        {
+          "title": "4769 Logon GUID",
+          "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4769",
+          "accessed": "2026-12-15"
+        },
+        {
+          "title": "Audit Logon",
+          "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/audit-logon",
+          "accessed": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "id": "sapphire_ticket",
+      "name": "Sapphire ticket",
+      "summary": "No ATT&CK sub-technique is named sapphire. RFC 4120 defines KDC option bit 28, ENC-TKT-IN-SKEY, as the user-to-user option: the issued ticket is encrypted in the session key of an additional TGT. Microsoft records that bit in TicketOptions and gives the worked example 0x40810010 for bits 1, 8, 15, and 27, so bit 28 is mask 0x8. The analytic alerts when that bit is set and the service name equals the requesting account. That second comparison is a heuristic. Legitimate user-to-user tickets name a service, not the caller.",
+      "mitre": [
+        {
+          "id": "T1558.001",
+          "name": "Golden Ticket",
+          "tactic": "Credential Access",
+          "url": "https://attack.mitre.org/techniques/T1558/001/",
+          "relationship": "nearest-existing-subtechnique"
+        }
+      ],
+      "mitre_note": "Unit 42 describes sapphire tickets as a TGT assembled from legitimate pieces, including a user-to-user exchange. This project does not restate that procedure. The rule is the event-field consequence only.",
+      "audit": [
+        {
+          "subcategory_id": "kerberos_service_ticket_operations",
+          "success": true,
+          "failure": false,
+          "why": "4769 success audits are produced by Kerberos Service Ticket Operations"
+        }
+      ],
+      "limits": [
+        "Sigma cannot compare two fields, so this analytic is not emitted as a Sigma rule.",
+        "A user-to-user request whose service name is the caller still may be legitimate.",
+        "The bit test does not identify which program set the option."
+      ],
+      "sources": [
+        {
+          "title": "RFC 4120 ENC-TKT-IN-SKEY",
+          "url": "https://www.rfc-editor.org/rfc/rfc4120",
+          "accessed": "2026-12-15"
+        },
+        {
+          "title": "4769 TicketOptions bit table",
+          "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4769",
+          "accessed": "2026-12-15"
+        },
+        {
+          "title": "T1558 sub-techniques",
+          "url": "https://attack.mitre.org/techniques/T1558/",
+          "accessed": "2026-12-15"
+        },
+        {
+          "title": "Unit 42 research context",
+          "url": "https://unit42.paloaltonetworks.com/next-gen-kerberos-attacks/",
+          "accessed": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "id": "overpass_the_hash",
+      "name": "Overpass-the-hash",
+      "summary": "ATT&CK's Pass the Hash page says overpass-the-hash uses a password hash to create a Kerberos ticket. The KDC still records a normal 4768. When the NT hash is the key, the ticket encryption type is RC4 (0x17) or export RC4 (0x18) while AccountAvailableKeys can still list AES. The analytic requires PreAuthType 2, service name krbtgt, a user account, and an available AES key. Logon Type 9 is documented and is not alerted on: Microsoft's Q&A says NewCredentials does not by itself mean the computer is compromised.",
+      "mitre": [
+        {
+          "id": "T1550.002",
+          "name": "Pass the Hash",
+          "tactic": "Lateral Movement",
+          "url": "https://attack.mitre.org/techniques/T1550/002/",
+          "relationship": "primary"
+        }
+      ],
+      "mitre_note": "The overpass-the-hash sentence is on T1550.002. T1550.003 also mentions the resulting ticket being used for pass the ticket. This entry stays on T1550.002.",
+      "audit": [
+        {
+          "subcategory_id": "kerberos_authentication_service",
+          "success": true,
+          "failure": false,
+          "why": "4768 is a success audit under Kerberos Authentication Service"
+        }
+      ],
+      "limits": [
+        "A client that only has an RC4 key does not match, because AES is not in AccountAvailableKeys.",
+        "Event version 0 omits AccountAvailableKeys.",
+        "An AES-key overpass produces an AES 4768 and does not match.",
+        "Computer accounts are excluded. A user account whose name ends with $ is also excluded."
+      ],
+      "sources": [
+        {
+          "title": "T1550.002 Pass the Hash",
+          "url": "https://attack.mitre.org/techniques/T1550/002/",
+          "accessed": "2026-12-15"
+        },
+        {
+          "title": "4768 encryption types and AccountAvailableKeys",
+          "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4768",
+          "accessed": "2026-12-15"
+        },
+        {
+          "title": "4624 Logon Type 9",
+          "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4624",
+          "accessed": "2026-12-15"
+        },
+        {
+          "title": "4624 type 9 Q&A",
+          "url": "https://learn.microsoft.com/en-us/answers/questions/6056133/what-is-windows-security-log-event-id-4624-type-9",
+          "accessed": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "id": "pass_the_ticket",
+      "name": "Pass the ticket",
+      "summary": "ATT&CK describes presenting a stolen TGT or service ticket. A presented TGT still produces 4769 when it is used to ask this KDC for a service ticket. The optional analytic joins 4769 RequestTicketHash to 4768 ResponseTicket and alerts when the client addresses differ. It is off by default: a host that changes address produces the same pair. No default alert is shipped.",
+      "mitre": [
+        {
+          "id": "T1550.003",
+          "name": "Pass the Ticket",
+          "tactic": "Lateral Movement",
+          "url": "https://attack.mitre.org/techniques/T1550/003/",
+          "relationship": "primary"
+        }
+      ],
+      "mitre_note": "Process-access telemetry against lsass is Sysmon Event ID 10 and is upstream credential theft, not a Kerberos ticket field. This map does not alert on it.",
+      "audit": [
+        {
+          "subcategory_id": "kerberos_authentication_service",
+          "success": true,
+          "failure": false,
+          "why": "4768 is a success audit under Kerberos Authentication Service"
+        },
+        {
+          "subcategory_id": "kerberos_service_ticket_operations",
+          "success": true,
+          "failure": false,
+          "why": "4769 success audits are produced by Kerberos Service Ticket Operations"
+        }
+      ],
+      "limits": [
+        "The address-change analytic is optional and excluded from the default score.",
+        "A stolen service ticket that never returns to this KDC has no new 4769.",
+        "Sysmon process-creation names are out of scope; they are trivial to rename."
+      ],
+      "sources": [
+        {
+          "title": "T1550.003 Pass the Ticket",
+          "url": "https://attack.mitre.org/techniques/T1550/003/",
+          "accessed": "2026-12-15"
+        },
+        {
+          "title": "4768 ResponseTicket and client address",
+          "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4768",
+          "accessed": "2026-12-15"
+        },
+        {
+          "title": "4769 RequestTicketHash and client address",
+          "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4769",
+          "accessed": "2026-12-15"
+        },
+        {
+          "title": "Sysmon Event ID 10",
+          "url": "https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon",
+          "accessed": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "id": "unconstrained_delegation",
+      "name": "Unconstrained delegation",
+      "summary": "ADS_UF_TRUSTED_FOR_DELEGATION (0x80000) marks an account trusted for Kerberos delegation. Microsoft says any such service can impersonate a requesting client. The alerting analytic is a 5136 Value Added on userAccountControl whose new value has that bit, excluding distinguished names under OU=Domain Controllers. That OU exclusion is a local heuristic: domain controllers are expected to carry the bit. TicketOptions bit 2 (Forwarded) is recorded but only as visibility, because forwarded tickets are a normal result of delegation.",
+      "mitre": [],
+      "mitre_note": "T1558's sub-technique list does not include unconstrained delegation. T1098 is account manipulation in general and is not used here, because the procedure text checked for T1098 discusses resource-based constrained delegation, not this flag. No ATT&CK id is claimed.",
+      "audit": [
+        {
+          "subcategory_id": "directory_service_changes",
+          "success": true,
+          "failure": false,
+          "why": "5136 requires Directory Service Changes plus a write SACL on the attribute"
+        },
+        {
+          "subcategory_id": "kerberos_service_ticket_operations",
+          "success": true,
+          "failure": false,
+          "why": "4769 success audits are produced by Kerberos Service Ticket Operations"
+        }
+      ],
+      "limits": [
+        "An authorized change on a user or member server has the same 5136 shape as an unwanted one.",
+        "A domain controller outside OU=Domain Controllers is not excluded.",
+        "Enabling Directory Service Changes does not by itself create 5136. The object still needs a write SACL.",
+        "The forwarded-ticket bit is not an alert."
+      ],
+      "sources": [
+        {
+          "title": "userAccountControl TRUSTED_FOR_DELEGATION",
+          "url": "https://learn.microsoft.com/en-us/windows/win32/adschema/a-useraccountcontrol",
+          "accessed": "2026-12-15"
+        },
+        {
+          "title": "ADS_UF_TRUSTED_FOR_DELEGATION",
+          "url": "https://learn.microsoft.com/en-us/windows/win32/api/iads/ne-iads-ads_user_flag_enum",
+          "accessed": "2026-12-15"
+        },
+        {
+          "title": "MS-ADTS TD bit",
+          "url": "https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/dd302fd1-0aa7-406b-ad91-2a6b35738557",
+          "accessed": "2026-12-15"
+        },
+        {
+          "title": "5136 Value Added",
+          "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-5136",
+          "accessed": "2026-12-15"
+        },
+        {
+          "title": "4769 TicketOptions Forwarded bit",
+          "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4769",
+          "accessed": "2026-12-15"
+        },
+        {
+          "title": "gMSA delegation attributes",
+          "url": "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-managed-service-accounts/group-managed-service-accounts/configure-kerberos-delegation-group-managed-service-accounts",
+          "accessed": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "id": "constrained_delegation",
+      "name": "Constrained delegation",
+      "summary": "Microsoft's gMSA article says Kerberos-constrained delegation is stored in msDS-AllowedToDelegateTo. Protocol transition also sets TRUSTED_TO_AUTH_FOR_DELEGATION (0x1000000) on userAccountControl. 4769 TransmittedServices lists SPNs when constrained Kerberos delegation was used. The alerts are the directory writes. A populated TransmittedServices value is visibility only, because a configured service produces it during normal use. Failure code 0xD on 4769 means the target SPN is not in the allowed-to-delegate-to list.",
+      "mitre": [],
+      "mitre_note": "No dedicated ATT&CK sub-technique was found for constrained delegation on the T1558 or T1098 pages reviewed. S4U is the protocol behavior behind protocol transition and is a separate entry that shares the userAccountControl analytic.",
+      "audit": [
+        {
+          "subcategory_id": "directory_service_changes",
+          "success": true,
+          "failure": false,
+          "why": "5136 requires Directory Service Changes plus a write SACL on the attribute"
+        },
+        {
+          "subcategory_id": "kerberos_service_ticket_operations",
+          "success": true,
+          "failure": false,
+          "why": "4769 success audits are produced by Kerberos Service Ticket Operations"
+        }
+      ],
+      "limits": [
+        "An administrator adding an allowed SPN is indistinguishable from any other writer.",
+        "Kerberos-only constrained delegation does not change userAccountControl. Only the attribute write is visible.",
+        "TransmittedServices is not scored as an intrusion alert."
+      ],
+      "sources": [
+        {
+          "title": "Configure Kerberos delegation for gMSA",
+          "url": "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-managed-service-accounts/group-managed-service-accounts/configure-kerberos-delegation-group-managed-service-accounts",
+          "accessed": "2026-12-15"
+        },
+        {
+          "title": "5136 LDAP display name",
+          "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-5136",
+          "accessed": "2026-12-15"
+        },
+        {
+          "title": "4769 TransmittedServices and 0xD",
+          "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4769",
+          "accessed": "2026-12-15"
+        },
+        {
+          "title": "TRUSTED_TO_AUTH_FOR_DELEGATION",
+          "url": "https://learn.microsoft.com/en-us/windows/win32/api/iads/ne-iads-ads_user_flag_enum",
+          "accessed": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "id": "rbcd",
+      "name": "Resource-based constrained delegation",
+      "summary": "The schema attribute msDS-AllowedToActOnBehalfOfOtherIdentity is an ACL on the account that will accept delegated credentials. PowerShell documents PrincipalsAllowedToDelegateToAccount as the setter for that attribute. The analytic is 5136 Value Added for that LDAP display name. T1098's procedure examples include resource-based constrained delegation, but T1098 is not a sub-technique named RBCD.",
+      "mitre": [
+        {
+          "id": "T1098",
+          "name": "Account Manipulation",
+          "tactic": "Persistence, Privilege Escalation",
+          "url": "https://attack.mitre.org/techniques/T1098/",
+          "relationship": "procedure-example-only"
+        }
+      ],
+      "mitre_note": "Relationship is procedure-example-only. Do not treat a 5136 hit as coverage of every T1098 behavior.",
+      "audit": [
+        {
+          "subcategory_id": "directory_service_changes",
+          "success": true,
+          "failure": false,
+          "why": "5136 requires Directory Service Changes plus a write SACL on the attribute"
+        }
+      ],
+      "limits": [
+        "Authorized resource-based delegation writes the same attribute.",
+        "5136 still depends on a write SACL. auditpol cannot show that SACL.",
+        "The attribute syntax is a security descriptor. The analytic does not parse the ACL."
+      ],
+      "sources": [
+        {
+          "title": "msDS-AllowedToActOnBehalfOfOtherIdentity",
+          "url": "https://learn.microsoft.com/en-us/windows/win32/adschema/a-msds-allowedtoactonbehalfofotheridentity",
+          "accessed": "2026-12-15"
+        },
+        {
+          "title": "PowerShell resource-based delegation",
+          "url": "https://learn.microsoft.com/en-us/powershell/scripting/security/remoting/ps-remoting-second-hop?view=powershell-7.6",
+          "accessed": "2026-12-15"
+        },
+        {
+          "title": "5136",
+          "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-5136",
+          "accessed": "2026-12-15"
+        },
+        {
+          "title": "T1098 procedure examples",
+          "url": "https://attack.mitre.org/techniques/T1098/",
+          "accessed": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "id": "s4u",
+      "name": "S4U logon",
+      "summary": "Microsoft's 4624 description says TransmittedServices is populated when the logon resulted from S4U, the Service-for-User extension. 4769 uses the same XML field for SPNs requested when constrained delegation was used. Neither field is an alert: they record that delegation happened. The scored analytic shared with constrained delegation is the TRUSTED_TO_AUTH_FOR_DELEGATION bit, which Microsoft describes as letting the service authenticate as the user to another server. S4U has no ATT&CK id.",
+      "mitre": [],
+      "mitre_note": "Protocol behavior. The nearest scored directory change is the protocol-transition flag, not a technique id.",
+      "audit": [
+        {
+          "subcategory_id": "directory_service_changes",
+          "success": true,
+          "failure": false,
+          "why": "5136 requires Directory Service Changes plus a write SACL on the attribute"
+        },
+        {
+          "subcategory_id": "kerberos_service_ticket_operations",
+          "success": true,
+          "failure": false,
+          "why": "4769 success audits are produced by Kerberos Service Ticket Operations"
+        },
+        {
+          "subcategory_id": "logon",
+          "success": true,
+          "failure": false,
+          "why": "4624 is produced on the accessed computer by the Logon subcategory"
+        }
+      ],
+      "limits": [
+        "A front-end service using S4U on behalf of a user produces 4624 TransmittedServices during normal operation.",
+        "S4U2Self without a populated TransmittedServices value is not claimed. Microsoft does not document that split on 4769."
+      ],
+      "sources": [
+        {
+          "title": "4624 Transited Services and S4U",
+          "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4624",
+          "accessed": "2026-12-15"
+        },
+        {
+          "title": "4769 TransmittedServices",
+          "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4769",
+          "accessed": "2026-12-15"
+        },
+        {
+          "title": "Protocol transition flag",
+          "url": "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-managed-service-accounts/group-managed-service-accounts/configure-kerberos-delegation-group-managed-service-accounts",
+          "accessed": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "id": "ccache_files",
+      "name": "Ccache files",
+      "summary": "T1558.005 is Linux and macOS credential-cache theft. DET0024 names krb5cc_%UID% and krb5.ccache, and its log source is auditd, not Windows Security. Windows Kerberos auditing does not record those files. The analytic is Sysmon Event ID 11 (FileCreate) whose TargetFilename contains krb5cc_ or ends with krb5.ccache. TargetFilename is the FileCreate filter field in Microsoft's Sysmon configuration guidance. This is a filename analogue, not a copy of DET0024.",
+      "mitre": [
+        {
+          "id": "T1558.005",
+          "name": "Ccache Files",
+          "tactic": "Credential Access",
+          "url": "https://attack.mitre.org/techniques/T1558/005/",
+          "relationship": "primary"
+        }
+      ],
+      "mitre_note": "Platforms on the technique page are Linux and macOS. The Windows Security log is the wrong place to look.",
+      "audit": [],
+      "limits": [
+        "auditpol cannot show a gap for this technique.",
+        "A build artifact or test file whose name contains krb5cc_ matches.",
+        "In-memory macOS caches named API:{uuid} are not files and do not match."
+      ],
+      "sources": [
+        {
+          "title": "T1558.005 Ccache Files",
+          "url": "https://attack.mitre.org/techniques/T1558/005/",
+          "accessed": "2026-12-15"
+        },
+        {
+          "title": "DET0024",
+          "url": "https://attack.mitre.org/detectionstrategies/DET0024/",
+          "accessed": "2026-12-15"
+        },
+        {
+          "title": "Sysmon Event ID 11",
+          "url": "https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon",
+          "accessed": "2026-12-15"
+        },
+        {
+          "title": "Sysmon TargetFilename",
+          "url": "https://learn.microsoft.com/en-us/windows/security/operating-system-security/sysmon/sysmon-configuration-files",
+          "accessed": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "id": "kerberos_password_guessing",
+      "name": "Kerberos password guessing",
+      "summary": "T1110 is Credential Access. Password guessing is T1110.001. Microsoft says 4771 Failure Code 0x18 means preauthentication information was invalid, which is the wrong password, and that many such events can indicate a brute-force attempt. 4768 does not use 0x18; 4771 does. The threshold is five events for the same account and client address inside ten minutes. That number is not in the Microsoft table.",
+      "mitre": [
+        {
+          "id": "T1110.001",
+          "name": "Password Guessing",
+          "tactic": "Credential Access",
+          "url": "https://attack.mitre.org/techniques/T1110/001/",
+          "relationship": "primary"
+        }
+      ],
+      "mitre_note": "The parent technique T1110 lists Kerberos (88/TCP) among services used for guessing. Tactic Credential Access is on T1110.",
+      "audit": [
+        {
+          "subcategory_id": "kerberos_authentication_service",
+          "success": false,
+          "failure": true,
+          "why": "4771 is a failure audit under Kerberos Authentication Service"
+        }
+      ],
+      "limits": [
+        "Two mistyped passwords stay under the threshold.",
+        "Status 0x12 (revoked) and 0x25 (clock skew) are not this analytic.",
+        "Accounts with preauthentication disabled do not generate 4771."
+      ],
+      "sources": [
+        {
+          "title": "4771 Failure Code 0x18",
+          "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4771",
+          "accessed": "2026-12-15"
+        },
+        {
+          "title": "T1110 Brute Force",
+          "url": "https://attack.mitre.org/techniques/T1110/",
+          "accessed": "2026-12-15"
+        },
+        {
+          "title": "T1110.001 Password Guessing",
+          "url": "https://attack.mitre.org/techniques/T1110/001/",
+          "accessed": "2026-12-15"
+        },
+        {
+          "title": "4768 does not emit 0x18",
+          "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4768",
+          "accessed": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "id": "kerberos_password_spraying",
+      "name": "Kerberos password spraying",
+      "summary": "T1110.003 is password spraying: one password tried across accounts. The analytic counts distinct TargetUserName values on 4771 Status 0x18 from one client address and alerts at five or more inside ten minutes. A single-account burst is the guessing analytic instead.",
+      "mitre": [
+        {
+          "id": "T1110.003",
+          "name": "Password Spraying",
+          "tactic": "Credential Access",
+          "url": "https://attack.mitre.org/techniques/T1110/003/",
+          "relationship": "primary"
+        }
+      ],
+      "mitre_note": "The name and parent tactic were read from the T1110 page, which lists T1110.003 Password Spraying.",
+      "audit": [
+        {
+          "subcategory_id": "kerberos_authentication_service",
+          "success": false,
+          "failure": true,
+          "why": "4771 is a failure audit under Kerberos Authentication Service"
+        }
+      ],
+      "limits": [
+        "A password-change wave or a stale image that fails for many accounts has the same shape.",
+        "The threshold of five accounts is a project choice."
+      ],
+      "sources": [
+        {
+          "title": "4771",
+          "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4771",
+          "accessed": "2026-12-15"
+        },
+        {
+          "title": "T1110.003 Password Spraying",
+          "url": "https://attack.mitre.org/techniques/T1110/003/",
+          "accessed": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "id": "weak_des_encryption",
+      "name": "DES Kerberos encryption",
+      "summary": "Microsoft's monitoring guidance for 4768 and 4769 says to investigate ticket encryption types 0x1 (DES-CBC-CRC) and 0x3 (DES-CBC-MD5). DES is disabled by default starting with Windows 7 and Windows Server 2008 R2. This is a configuration signal, not an ATT&CK sub-technique. MS-KILE lists DES-CBC-CRC as etype 1 and DES-CBC-MD5 as etype 3.",
+      "mitre": [],
+      "mitre_note": "No ATT&CK id is assigned. The signal is Microsoft's own monitoring recommendation.",
+      "audit": [
+        {
+          "subcategory_id": "kerberos_authentication_service",
+          "success": true,
+          "failure": false,
+          "why": "4768 is a success audit under Kerberos Authentication Service"
+        },
+        {
+          "subcategory_id": "kerberos_service_ticket_operations",
+          "success": true,
+          "failure": false,
+          "why": "4769 success audits are produced by Kerberos Service Ticket Operations"
+        }
+      ],
+      "limits": [
+        "A domain that still has a DES-only trust or account will match on every such ticket."
+      ],
+      "sources": [
+        {
+          "title": "4768 Table 4 and monitoring guidance",
+          "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4768",
+          "accessed": "2026-12-15"
+        },
+        {
+          "title": "4769 monitoring guidance",
+          "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4769",
+          "accessed": "2026-12-15"
+        },
+        {
+          "title": "MS-KILE encryption types",
+          "url": "https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/b3fa11e2-a878-4734-a9e2-2d77a5a06108",
+          "accessed": "2026-12-15"
+        }
+      ]
+    }
+  ],
+  "analytics": [
+    {
+      "id": "kerberoasting_rc4_downgrade_burst",
+      "title": "RC4 service tickets for several services while AES keys exist",
+      "description": "Within five minutes, one client address receives 4769 successes using RC4-HMAC (0x17) or RC4-HMAC-EXP (0x18) for at least three distinct services, the service is not krbtgt or a computer account, the caller is not a computer account, and ServiceAvailableKeys contains AES.",
+      "technique_ids": [
+        "kerberoasting"
+      ],
+      "posture": "alert",
+      "level": "medium",
+      "references": [
+        "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4769",
+        "https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/b3fa11e2-a878-4734-a9e2-2d77a5a06108",
+        "https://attack.mitre.org/techniques/T1558/003/"
+      ],
+      "false_positives": [
+        "A legacy client that requests RC4 for several AES-capable services inside the window."
+      ],
+      "kind": "value_count",
+      "predicates": [
+        {
+          "op": "event_id",
+          "field": "",
+          "value": "4769",
+          "values": [],
+          "mask": 0,
+          "other_field": ""
+        },
+        {
+          "op": "hex_eq",
+          "field": "Status",
+          "value": "0x0",
+          "values": [],
+          "mask": 0,
+          "other_field": ""
+        },
+        {
+          "op": "hex_in",
+          "field": "TicketEncryptionType",
+          "value": "",
+          "values": [
+            "0x17",
+            "0x18"
+          ],
+          "mask": 0,
+          "other_field": ""
+        },
+        {
+          "op": "contains_fold",
+          "field": "ServiceAvailableKeys",
+          "value": "AES",
+          "values": [],
+          "mask": 0,
+          "other_field": ""
+        },
+        {
+          "op": "not_krbtgt",
+          "field": "ServiceName",
+          "value": "",
+          "values": [],
+          "mask": 0,
+          "other_field": ""
+        },
+        {
+          "op": "not_computer",
+          "field": "ServiceName",
+          "value": "",
+          "values": [],
+          "mask": 0,
+          "other_field": ""
+        },
+        {
+          "op": "not_computer",
+          "field": "TargetUserName",
+          "value": "",
+          "values": [],
+          "mask": 0,
+          "other_field": ""
+        }
+      ],
+      "group_by": [
+        "IpAddress"
+      ],
+      "count_field": "ServiceName",
+      "threshold": 3,
+      "timespan": "5m",
+      "peer_event_id": 0,
+      "anchor_field": "",
+      "peer_field": "",
+      "peer_predicates": [],
+      "sigma": "value_count"
+    },
+    {
+      "id": "asrep_preauth_not_used",
+      "title": "TGT issued without Kerberos preauthentication",
+      "description": "4768 success for service krbtgt with Pre-Authentication Type 0. Microsoft describes type 0 as logon without preauthentication.",
+      "technique_ids": [
+        "asrep_roasting"
+      ],
+      "posture": "alert",
+      "level": "medium",
+      "references": [
+        "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4768",
+        "https://attack.mitre.org/techniques/T1558/004/"
+      ],
+      "false_positives": [
+        "Accounts intentionally configured not to require preauthentication."
+      ],
+      "kind": "single",
+      "predicates": [
+        {
+          "op": "event_id",
+          "field": "",
+          "value": "4768",
+          "values": [],
+          "mask": 0,
+          "other_field": ""
+        },
+        {
+          "op": "hex_eq",
+          "field": "Status",
+          "value": "0x0",
+          "values": [],
+          "mask": 0,
+          "other_field": ""
+        },
+        {
+          "op": "int_eq",
+          "field": "PreAuthType",
+          "value": "0",
+          "values": [],
+          "mask": 0,
+          "other_field": ""
+        },
+        {
+          "op": "eq_fold",
+          "field": "ServiceName",
+          "value": "krbtgt",
+          "values": [],
+          "mask": 0,
+          "other_field": ""
+        }
+      ],
+      "group_by": [],
+      "count_field": "",
+      "threshold": 0,
+      "timespan": "",
+      "peer_event_id": 0,
+      "anchor_field": "",
+      "peer_field": "",
+      "peer_predicates": [],
+      "sigma": "single"
+    },
+    {
+      "id": "asrep_preauth_flag_added",
+      "title": "Account changed to not require Kerberos preauthentication",
+      "description": "5136 Value Added on userAccountControl sets ADS_UF_DONT_REQUIRE_PREAUTH (0x400000). Domain Controllers OU objects are excluded by a local heuristic.",
+      "technique_ids": [
+        "asrep_roasting"
+      ],
+      "posture": "alert",
+      "level": "medium",
+      "references": [
+        "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-5136",
+        "https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/dd302fd1-0aa7-406b-ad91-2a6b35738557",
+        "https://learn.microsoft.com/en-us/windows/win32/api/iads/ne-iads-ads_user_flag_enum"
+      ],
+      "false_positives": [
+        "An administrator enabling the option for a legacy client."
+      ],
+      "kind": "single",
+      "predicates": [
+        {
+          "op": "event_id",
+          "field": "",
+          "value": "5136",
+          "values": [],
+          "mask": 0,
+          "other_field": ""
+        },
+        {
+          "op": "eq_fold",
+          "field": "AttributeLDAPDisplayName",
+          "value": "userAccountControl",
+          "values": [],
+          "mask": 0,
+          "other_field": ""
+        },
+        {
+          "op": "value_added",
+          "field": "OperationType",
+          "value": "",
+          "values": [],
+          "mask": 0,
+          "other_field": ""
+        },
+        {
+          "op": "dn_excludes",
+          "field": "ObjectDN",
+          "value": "OU=Domain Controllers",
+          "values": [],
+          "mask": 0,
+          "other_field": ""
+        },
+        {
+          "op": "bit_set",
+          "field": "AttributeValue",
+          "value": "",
+          "values": [],
+          "mask": 4194304,
+          "other_field": ""
+        }
+      ],
+      "group_by": [],
+      "count_field": "",
+      "threshold": 0,
+      "timespan": "",
+      "peer_event_id": 0,
+      "anchor_field": "",
+      "peer_field": "",
+      "peer_predicates": [],
+      "sigma": ""
+    },
+    {
+      "id": "tgt_not_issued_in_case",
+      "title": "Service ticket presents a TGT hash this case did not issue",
+      "description": "4769 success for a service other than krbtgt carries RequestTicketHash, and no 4768 in the same case has ResponseTicket equal to that hash.",
+      "technique_ids": [
+        "golden_ticket",
+        "diamond_ticket"
+      ],
+      "posture": "alert",
+      "level": "high",
+      "references": [
+        "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4768",
+        "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4769",
+        "https://attack.mitre.org/techniques/T1558/001/"
+      ],
+      "false_positives": [
+        "The issuing 4768 was collected on another domain controller or fell outside the case."
+      ],
+      "kind": "absent_join",
+      "predicates": [
+        {
+          "op": "event_id",
+          "field": "",
+          "value": "4769",
+          "values": [],
+          "mask": 0,
+          "other_field": ""
+        },
+        {
+          "op": "hex_eq",
+          "field": "Status",
+          "value": "0x0",
+          "values": [],
+          "mask": 0,
+          "other_field": ""
+        },
+        {
+          "op": "present",
+          "field": "RequestTicketHash",
+          "value": "",
+          "values": [],
+          "mask": 0,
+          "other_field": ""
+        },
+        {
+          "op": "not_krbtgt",
+          "field": "ServiceName",
+          "value": "",
+          "values": [],
+          "mask": 0,
+          "other_field": ""
+        }
+      ],
+      "group_by": [],
+      "count_field": "",
+      "threshold": 0,
+      "timespan": "",
+      "peer_event_id": 4768,
+      "anchor_field": "RequestTicketHash",
+      "peer_field": "ResponseTicket",
+      "peer_predicates": [],
+      "sigma": ""
+    },
+    {
+      "id": "silver_without_service_ticket",
+      "title": "Kerberos network logon has no matching service-ticket event",
+      "description": "4624 Logon Type 3 uses the Kerberos package, or Negotiate with KeyLength 0, and LogonGuid is not the zero GUID. No 4769 in the case carries that LogonGuid.",
+      "technique_ids": [
+        "silver_ticket"
+      ],
+      "posture": "alert",
+      "level": "high",
+      "references": [
+        "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4624",
+        "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4769",
+        "https://attack.mitre.org/techniques/T1558/002/"
+      ],
+      "false_positives": [
+        "4769 auditing or collection does not cover the domain controller that issued the ticket."
+      ],
+      "kind": "guid_absent_join",
+      "predicates": [
+        {
+          "op": "event_id",
+          "field": "",
+          "value": "4624",
+          "values": [],
+          "mask": 0,
+          "other_field": ""
+        },
+        {
+          "op": "int_eq",
+          "field": "LogonType",
+          "value": "3",
+          "values": [],
+          "mask": 0,
+          "other_field": ""
+        },
+        {
+          "op": "guid_present",
+          "field": "LogonGuid",
+          "value": "",
+          "values": [],
+          "mask": 0,
+          "other_field": ""
+        },
+        {
+          "op": "kerberos_package",
+          "field": "AuthenticationPackageName",
+          "value": "",
+          "values": [],
+          "mask": 0,
+          "other_field": "KeyLength"
+        }
+      ],
+      "group_by": [],
+      "count_field": "",
+      "threshold": 0,
+      "timespan": "",
+      "peer_event_id": 4769,
+      "anchor_field": "LogonGuid",
+      "peer_field": "LogonGuid",
+      "peer_predicates": [],
+      "sigma": ""
+    },
+    {
+      "id": "u2u_ticket_to_self",
+      "title": "User-to-user service ticket issued to the requesting account",
+      "description": "4769 success has ENC-TKT-IN-SKEY (TicketOptions bit 28, mask 0x8) and the service name equals the requesting account.",
+      "technique_ids": [
+        "sapphire_ticket"
+      ],
+      "posture": "alert",
+      "level": "medium",
+      "references": [
+        "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4769",
+        "https://www.rfc-editor.org/rfc/rfc4120"
+      ],
+      "false_positives": [
+        "A user-to-user deployment that requests a ticket whose service name is the caller."
+      ],
+      "kind": "single",
+      "predicates": [
+        {
+          "op": "event_id",
+          "field": "",
+          "value": "4769",
+          "values": [],
+          "mask": 0,
+          "other_field": ""
+        },
+        {
+          "op": "hex_eq",
+          "field": "Status",
+          "value": "0x0",
+          "values": [],
+          "mask": 0,
+          "other_field": ""
+        },
+        {
+          "op": "bit_set",
+          "field": "TicketOptions",
+          "value": "",
+          "values": [],
+          "mask": 8,
+          "other_field": ""
+        },
+        {
+          "op": "sam_equals",
+          "field": "ServiceName",
+          "value": "",
+          "values": [],
+          "mask": 0,
+          "other_field": "TargetUserName"
+        }
+      ],
+      "group_by": [],
+      "count_field": "",
+      "threshold": 0,
+      "timespan": "",
+      "peer_event_id": 0,
+      "anchor_field": "",
+      "peer_field": "",
+      "peer_predicates": [],
+      "sigma": ""
+    },
+    {
+      "id": "rc4_tgt_with_aes_keys",
+      "title": "User TGT issued with RC4 while AES keys exist",
+      "description": "4768 success, PreAuthType 2, service krbtgt, TicketEncryptionType 0x17 or 0x18, AccountAvailableKeys contains AES, caller is not a computer account.",
+      "technique_ids": [
+        "overpass_the_hash"
+      ],
+      "posture": "alert",
+      "level": "medium",
+      "references": [
+        "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4768",
+        "https://attack.mitre.org/techniques/T1550/002/",
+        "https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/b3fa11e2-a878-4734-a9e2-2d77a5a06108"
+      ],
+      "false_positives": [
+        "A user client that still requests RC4 even though the account has an AES key."
+      ],
+      "kind": "single",
+      "predicates": [
+        {
+          "op": "event_id",
+          "field": "",
+          "value": "4768",
+          "values": [],
+          "mask": 0,
+          "other_field": ""
+        },
+        {
+          "op": "hex_eq",
+          "field": "Status",
+          "value": "0x0",
+          "values": [],
+          "mask": 0,
+          "other_field": ""
+        },
+        {
+          "op": "int_eq",
+          "field": "PreAuthType",
+          "value": "2",
+          "values": [],
+          "mask": 0,
+          "other_field": ""
+        },
+        {
+          "op": "eq_fold",
+          "field": "ServiceName",
+          "value": "krbtgt",
+          "values": [],
+          "mask": 0,
+          "other_field": ""
+        },
+        {
+          "op": "hex_in",
+          "field": "TicketEncryptionType",
+          "value": "",
+          "values": [
+            "0x17",
+            "0x18"
+          ],
+          "mask": 0,
+          "other_field": ""
+        },
+        {
+          "op": "contains_fold",
+          "field": "AccountAvailableKeys",
+          "value": "AES",
+          "values": [],
+          "mask": 0,
+          "other_field": ""
+        },
+        {
+          "op": "not_computer",
+          "field": "TargetUserName",
+          "value": "",
+          "values": [],
+          "mask": 0,
+          "other_field": ""
+        }
+      ],
+      "group_by": [],
+      "count_field": "",
+      "threshold": 0,
+      "timespan": "",
+      "peer_event_id": 0,
+      "anchor_field": "",
+      "peer_field": "",
+      "peer_predicates": [],
+      "sigma": "single"
+    },
+    {
+      "id": "pass_the_ticket_address_change",
+      "title": "Presented TGT hash was issued to a different client address",
+      "description": "Optional. 4769 RequestTicketHash matches a 4768 ResponseTicket and the client addresses differ after stripping the IPv4-mapped prefix.",
+      "technique_ids": [
+        "pass_the_ticket"
+      ],
+      "posture": "optional",
+      "level": "low",
+      "references": [
+        "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4768",
+        "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4769",
+        "https://attack.mitre.org/techniques/T1550/003/"
+      ],
+      "false_positives": [
+        "VPN, wireless roaming, and NAT changes between the AS and TGS exchanges."
+      ],
+      "kind": "ip_mismatch_join",
+      "predicates": [
+        {
+          "op": "event_id",
+          "field": "",
+          "value": "4769",
+          "values": [],
+          "mask": 0,
+          "other_field": ""
+        },
+        {
+          "op": "hex_eq",
+          "field": "Status",
+          "value": "0x0",
+          "values": [],
+          "mask": 0,
+          "other_field": ""
+        },
+        {
+          "op": "present",
+          "field": "RequestTicketHash",
+          "value": "",
+          "values": [],
+          "mask": 0,
+          "other_field": ""
+        },
+        {
+          "op": "not_krbtgt",
+          "field": "ServiceName",
+          "value": "",
+          "values": [],
+          "mask": 0,
+          "other_field": ""
+        }
+      ],
+      "group_by": [],
+      "count_field": "",
+      "threshold": 0,
+      "timespan": "",
+      "peer_event_id": 4768,
+      "anchor_field": "RequestTicketHash",
+      "peer_field": "ResponseTicket",
+      "peer_predicates": [],
+      "sigma": ""
+    },
+    {
+      "id": "unconstrained_delegation_flag",
+      "title": "Unconstrained delegation bit added outside Domain Controllers",
+      "description": "5136 Value Added on userAccountControl includes 0x80000 and the object DN does not contain OU=Domain Controllers.",
+      "technique_ids": [
+        "unconstrained_delegation"
+      ],
+      "posture": "alert",
+      "level": "high",
+      "references": [
+        "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-5136",
+        "https://learn.microsoft.com/en-us/windows/win32/adschema/a-useraccountcontrol",
+        "https://learn.microsoft.com/en-us/windows/win32/api/iads/ne-iads-ads_user_flag_enum",
+        "https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/dd302fd1-0aa7-406b-ad91-2a6b35738557"
+      ],
+      "false_positives": [
+        "An authorized unconstrained-delegation change on a member server or service account."
+      ],
+      "kind": "single",
+      "predicates": [
+        {
+          "op": "event_id",
+          "field": "",
+          "value": "5136",
+          "values": [],
+          "mask": 0,
+          "other_field": ""
+        },
+        {
+          "op": "eq_fold",
+          "field": "AttributeLDAPDisplayName",
+          "value": "userAccountControl",
+          "values": [],
+          "mask": 0,
+          "other_field": ""
+        },
+        {
+          "op": "value_added",
+          "field": "OperationType",
+          "value": "",
+          "values": [],
+          "mask": 0,
+          "other_field": ""
+        },
+        {
+          "op": "dn_excludes",
+          "field": "ObjectDN",
+          "value": "OU=Domain Controllers",
+          "values": [],
+          "mask": 0,
+          "other_field": ""
+        },
+        {
+          "op": "bit_set",
+          "field": "AttributeValue",
+          "value": "",
+          "values": [],
+          "mask": 524288,
+          "other_field": ""
+        }
+      ],
+      "group_by": [],
+      "count_field": "",
+      "threshold": 0,
+      "timespan": "",
+      "peer_event_id": 0,
+      "anchor_field": "",
+      "peer_field": "",
+      "peer_predicates": [],
+      "sigma": ""
+    },
+    {
+      "id": "protocol_transition_flag",
+      "title": "Protocol-transition delegation bit added",
+      "description": "5136 Value Added on userAccountControl includes TRUSTED_TO_AUTH_FOR_DELEGATION (0x1000000), outside OU=Domain Controllers.",
+      "technique_ids": [
+        "constrained_delegation",
+        "s4u"
+      ],
+      "posture": "alert",
+      "level": "high",
+      "references": [
+        "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-5136",
+        "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-managed-service-accounts/group-managed-service-accounts/configure-kerberos-delegation-group-managed-service-accounts",
+        "https://learn.microsoft.com/en-us/windows/win32/api/iads/ne-iads-ads_user_flag_enum"
+      ],
+      "false_positives": [
+        "An administrator enabling protocol transition for a service account."
+      ],
+      "kind": "single",
+      "predicates": [
+        {
+          "op": "event_id",
+          "field": "",
+          "value": "5136",
+          "values": [],
+          "mask": 0,
+          "other_field": ""
+        },
+        {
+          "op": "eq_fold",
+          "field": "AttributeLDAPDisplayName",
+          "value": "userAccountControl",
+          "values": [],
+          "mask": 0,
+          "other_field": ""
+        },
+        {
+          "op": "value_added",
+          "field": "OperationType",
+          "value": "",
+          "values": [],
+          "mask": 0,
+          "other_field": ""
+        },
+        {
+          "op": "dn_excludes",
+          "field": "ObjectDN",
+          "value": "OU=Domain Controllers",
+          "values": [],
+          "mask": 0,
+          "other_field": ""
+        },
+        {
+          "op": "bit_set",
+          "field": "AttributeValue",
+          "value": "",
+          "values": [],
+          "mask": 16777216,
+          "other_field": ""
+        }
+      ],
+      "group_by": [],
+      "count_field": "",
+      "threshold": 0,
+      "timespan": "",
+      "peer_event_id": 0,
+      "anchor_field": "",
+      "peer_field": "",
+      "peer_predicates": [],
+      "sigma": ""
+    },
+    {
+      "id": "constrained_delegation_spn_write",
+      "title": "msDS-AllowedToDelegateTo value added",
+      "description": "5136 Value Added for LDAP display name msDS-AllowedToDelegateTo.",
+      "technique_ids": [
+        "constrained_delegation"
+      ],
+      "posture": "alert",
+      "level": "medium",
+      "references": [
+        "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-5136",
+        "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-managed-service-accounts/group-managed-service-accounts/configure-kerberos-delegation-group-managed-service-accounts"
+      ],
+      "false_positives": [
+        "An administrator adding a service the account is allowed to delegate to."
+      ],
+      "kind": "single",
+      "predicates": [
+        {
+          "op": "event_id",
+          "field": "",
+          "value": "5136",
+          "values": [],
+          "mask": 0,
+          "other_field": ""
+        },
+        {
+          "op": "eq_fold",
+          "field": "AttributeLDAPDisplayName",
+          "value": "msDS-AllowedToDelegateTo",
+          "values": [],
+          "mask": 0,
+          "other_field": ""
+        },
+        {
+          "op": "value_added",
+          "field": "OperationType",
+          "value": "",
+          "values": [],
+          "mask": 0,
+          "other_field": ""
+        }
+      ],
+      "group_by": [],
+      "count_field": "",
+      "threshold": 0,
+      "timespan": "",
+      "peer_event_id": 0,
+      "anchor_field": "",
+      "peer_field": "",
+      "peer_predicates": [],
+      "sigma": "single"
+    },
+    {
+      "id": "rbcd_acl_write",
+      "title": "msDS-AllowedToActOnBehalfOfOtherIdentity value added",
+      "description": "5136 Value Added for msDS-AllowedToActOnBehalfOfOtherIdentity, the resource-based delegation ACL.",
+      "technique_ids": [
+        "rbcd"
+      ],
+      "posture": "alert",
+      "level": "high",
+      "references": [
+        "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-5136",
+        "https://learn.microsoft.com/en-us/windows/win32/adschema/a-msds-allowedtoactonbehalfofotheridentity",
+        "https://learn.microsoft.com/en-us/powershell/scripting/security/remoting/ps-remoting-second-hop?view=powershell-7.6",
+        "https://attack.mitre.org/techniques/T1098/"
+      ],
+      "false_positives": [
+        "An administrator configuring resource-based constrained delegation."
+      ],
+      "kind": "single",
+      "predicates": [
+        {
+          "op": "event_id",
+          "field": "",
+          "value": "5136",
+          "values": [],
+          "mask": 0,
+          "other_field": ""
+        },
+        {
+          "op": "eq_fold",
+          "field": "AttributeLDAPDisplayName",
+          "value": "msDS-AllowedToActOnBehalfOfOtherIdentity",
+          "values": [],
+          "mask": 0,
+          "other_field": ""
+        },
+        {
+          "op": "value_added",
+          "field": "OperationType",
+          "value": "",
+          "values": [],
+          "mask": 0,
+          "other_field": ""
+        }
+      ],
+      "group_by": [],
+      "count_field": "",
+      "threshold": 0,
+      "timespan": "",
+      "peer_event_id": 0,
+      "anchor_field": "",
+      "peer_field": "",
+      "peer_predicates": [],
+      "sigma": "single"
+    },
+    {
+      "id": "des_ticket_issued",
+      "title": "DES ticket encryption type issued",
+      "description": "4768 or 4769 success with TicketEncryptionType 0x1 or 0x3.",
+      "technique_ids": [
+        "weak_des_encryption"
+      ],
+      "posture": "alert",
+      "level": "high",
+      "references": [
+        "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4768",
+        "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4769",
+        "https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/b3fa11e2-a878-4734-a9e2-2d77a5a06108"
+      ],
+      "false_positives": [
+        "A remaining DES-only account or trust."
+      ],
+      "kind": "des_or",
+      "predicates": [],
+      "group_by": [],
+      "count_field": "",
+      "threshold": 0,
+      "timespan": "",
+      "peer_event_id": 0,
+      "anchor_field": "",
+      "peer_field": "",
+      "peer_predicates": [],
+      "sigma": "single"
+    },
+    {
+      "id": "kerberos_password_guessing",
+      "title": "Repeated Kerberos preauthentication failures for one account",
+      "description": "Five or more 4771 events with Status 0x18 for the same TargetUserName and IpAddress inside ten minutes.",
+      "technique_ids": [
+        "kerberos_password_guessing"
+      ],
+      "posture": "alert",
+      "level": "medium",
+      "references": [
+        "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4771",
+        "https://attack.mitre.org/techniques/T1110/001/"
+      ],
+      "false_positives": [
+        "A user or script retrying one password several times."
+      ],
+      "kind": "event_count",
+      "predicates": [
+        {
+          "op": "event_id",
+          "field": "",
+          "value": "4771",
+          "values": [],
+          "mask": 0,
+          "other_field": ""
+        },
+        {
+          "op": "hex_eq",
+          "field": "Status",
+          "value": "0x18",
+          "values": [],
+          "mask": 0,
+          "other_field": ""
+        }
+      ],
+      "group_by": [
+        "TargetUserName",
+        "IpAddress"
+      ],
+      "count_field": "",
+      "threshold": 5,
+      "timespan": "10m",
+      "peer_event_id": 0,
+      "anchor_field": "",
+      "peer_field": "",
+      "peer_predicates": [],
+      "sigma": "event_count"
+    },
+    {
+      "id": "kerberos_password_spraying",
+      "title": "Kerberos preauthentication failures across many accounts",
+      "description": "4771 Status 0x18 from one IpAddress for at least five distinct TargetUserName values inside ten minutes.",
+      "technique_ids": [
+        "kerberos_password_spraying"
+      ],
+      "posture": "alert",
+      "level": "medium",
+      "references": [
+        "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4771",
+        "https://attack.mitre.org/techniques/T1110/003/"
+      ],
+      "false_positives": [
+        "Many accounts failing because of a shared stale password or a time skew that still reports 0x18."
+      ],
+      "kind": "value_count",
+      "predicates": [
+        {
+          "op": "event_id",
+          "field": "",
+          "value": "4771",
+          "values": [],
+          "mask": 0,
+          "other_field": ""
+        },
+        {
+          "op": "hex_eq",
+          "field": "Status",
+          "value": "0x18",
+          "values": [],
+          "mask": 0,
+          "other_field": ""
+        }
+      ],
+      "group_by": [
+        "IpAddress"
+      ],
+      "count_field": "TargetUserName",
+      "threshold": 5,
+      "timespan": "10m",
+      "peer_event_id": 0,
+      "anchor_field": "",
+      "peer_field": "",
+      "peer_predicates": [],
+      "sigma": "value_count"
+    },
+    {
+      "id": "ccache_file_create",
+      "title": "File create of a Kerberos ccache name",
+      "description": "Sysmon Event ID 11 TargetFilename contains krb5cc_ or ends with krb5.ccache.",
+      "technique_ids": [
+        "ccache_files"
+      ],
+      "posture": "alert",
+      "level": "low",
+      "references": [
+        "https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon",
+        "https://learn.microsoft.com/en-us/windows/security/operating-system-security/sysmon/sysmon-configuration-files",
+        "https://attack.mitre.org/techniques/T1558/005/",
+        "https://attack.mitre.org/detectionstrategies/DET0024/"
+      ],
+      "false_positives": [
+        "A developer or test file that uses those name fragments."
+      ],
+      "kind": "ccache_or",
+      "predicates": [],
+      "group_by": [],
+      "count_field": "",
+      "threshold": 0,
+      "timespan": "",
+      "peer_event_id": 0,
+      "anchor_field": "",
+      "peer_field": "",
+      "peer_predicates": [],
+      "sigma": "single"
+    },
+    {
+      "id": "forwarded_ticket_visibility",
+      "title": "Service ticket carries the Forwarded flag",
+      "description": "4769 success with TicketOptions bit 2 set (mask 0x20000000). Microsoft's example 0x60810010 includes Forwarded. Visibility only.",
+      "technique_ids": [
+        "unconstrained_delegation"
+      ],
+      "posture": "visibility",
+      "level": "informational",
+      "references": [
+        "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4769",
+        "https://www.rfc-editor.org/rfc/rfc4120"
+      ],
+      "false_positives": [
+        "Normal use of a service trusted for delegation."
+      ],
+      "kind": "single",
+      "predicates": [
+        {
+          "op": "event_id",
+          "field": "",
+          "value": "4769",
+          "values": [],
+          "mask": 0,
+          "other_field": ""
+        },
+        {
+          "op": "hex_eq",
+          "field": "Status",
+          "value": "0x0",
+          "values": [],
+          "mask": 0,
+          "other_field": ""
+        },
+        {
+          "op": "bit_set",
+          "field": "TicketOptions",
+          "value": "",
+          "values": [],
+          "mask": 536870912,
+          "other_field": ""
+        }
+      ],
+      "group_by": [],
+      "count_field": "",
+      "threshold": 0,
+      "timespan": "",
+      "peer_event_id": 0,
+      "anchor_field": "",
+      "peer_field": "",
+      "peer_predicates": [],
+      "sigma": ""
+    },
+    {
+      "id": "constrained_transited_services",
+      "title": "Service ticket records transited services",
+      "description": "4769 TransmittedServices is not empty and is not the placeholder '-'. Microsoft says this field lists SPNs when constrained Kerberos delegation was used.",
+      "technique_ids": [
+        "constrained_delegation",
+        "s4u"
+      ],
+      "posture": "visibility",
+      "level": "informational",
+      "references": [
+        "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4769"
+      ],
+      "false_positives": [
+        "Every authorized constrained-delegation logon."
+      ],
+      "kind": "single",
+      "predicates": [
+        {
+          "op": "event_id",
+          "field": "",
+          "value": "4769",
+          "values": [],
+          "mask": 0,
+          "other_field": ""
+        },
+        {
+          "op": "hex_eq",
+          "field": "Status",
+          "value": "0x0",
+          "values": [],
+          "mask": 0,
+          "other_field": ""
+        },
+        {
+          "op": "transited_present",
+          "field": "TransmittedServices",
+          "value": "",
+          "values": [],
+          "mask": 0,
+          "other_field": ""
+        }
+      ],
+      "group_by": [],
+      "count_field": "",
+      "threshold": 0,
+      "timespan": "",
+      "peer_event_id": 0,
+      "anchor_field": "",
+      "peer_field": "",
+      "peer_predicates": [],
+      "sigma": ""
+    },
+    {
+      "id": "s4u_logon_transited",
+      "title": "Logon records S4U transited services",
+      "description": "4624 TransmittedServices is populated. Microsoft says that happens when the logon resulted from S4U. Visibility only.",
+      "technique_ids": [
+        "s4u"
+      ],
+      "posture": "visibility",
+      "level": "informational",
+      "references": [
+        "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4624"
+      ],
+      "false_positives": [
+        "A front-end service performing S4U for a real user."
+      ],
+      "kind": "single",
+      "predicates": [
+        {
+          "op": "event_id",
+          "field": "",
+          "value": "4624",
+          "values": [],
+          "mask": 0,
+          "other_field": ""
+        },
+        {
+          "op": "transited_present",
+          "field": "TransmittedServices",
+          "value": "",
+          "values": [],
+          "mask": 0,
+          "other_field": ""
+        }
+      ],
+      "group_by": [],
+      "count_field": "",
+      "threshold": 0,
+      "timespan": "",
+      "peer_event_id": 0,
+      "anchor_field": "",
+      "peer_field": "",
+      "peer_predicates": [],
+      "sigma": ""
+    }
+  ],
+  "field_notes": [
+    {
+      "event_id": 4768,
+      "xml_name": "Status",
+      "ui_name": "Result Code",
+      "meaning": "Hex result of the TGT issue. 0x0 is KDC_ERR_NONE. 4768 is not emitted for 0x10 or 0x18; 4771 is.",
+      "source": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4768"
+    },
+    {
+      "event_id": 4768,
+      "xml_name": "TicketEncryptionType",
+      "ui_name": "Ticket Encryption Type",
+      "meaning": "Encryption type of the issued TGT. Table 4: 0x11 and 0x12 are AES; 0x17 is RC4-HMAC; 0x18 is RC4-HMAC-EXP.",
+      "source": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4768"
+    },
+    {
+      "event_id": 4768,
+      "xml_name": "PreAuthType",
+      "ui_name": "Pre-Authentication Type",
+      "meaning": "0 is logon without preauthentication. 2 is PA-ENC-TIMESTAMP.",
+      "source": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4768"
+    },
+    {
+      "event_id": 4768,
+      "xml_name": "ServiceName",
+      "ui_name": "Service Name",
+      "meaning": "Typically krbtgt for a TGT request.",
+      "source": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4768"
+    },
+    {
+      "event_id": 4768,
+      "xml_name": "TicketOptions",
+      "ui_name": "Ticket Options",
+      "meaning": "Kerberos flag bit mask. 0x40810010 is Forwardable, Renewable, Canonicalize, Renewable-ok.",
+      "source": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4768"
+    },
+    {
+      "event_id": 4768,
+      "xml_name": "IpAddress",
+      "ui_name": "Client Address",
+      "meaning": "Address of the TGT request. IPv4 may be logged as ::ffff:address.",
+      "source": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4768"
+    },
+    {
+      "event_id": 4768,
+      "xml_name": "ResponseTicket",
+      "ui_name": "Response ticket hash",
+      "meaning": "Hash of the TGT returned to the client. Present on the version-2 event.",
+      "source": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4768"
+    },
+    {
+      "event_id": 4768,
+      "xml_name": "AccountAvailableKeys",
+      "ui_name": "Available Keys",
+      "meaning": "Keys stored for the account. AES appears after a password rotation at domain functional level 2008 or higher.",
+      "source": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4768"
+    },
+    {
+      "event_id": 4769,
+      "xml_name": "Status",
+      "ui_name": "Failure Code",
+      "meaning": "XML name Status. 0x0 is success. 0x20 is an expired service ticket and is informational. 0xD can mean the SPN is not in the allowed-to-delegate-to list.",
+      "source": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4769"
+    },
+    {
+      "event_id": 4769,
+      "xml_name": "TicketEncryptionType",
+      "ui_name": "Ticket Encryption Type",
+      "meaning": "Same Table 4 values as 4768. Microsoft says to monitor values other than 0x11 and 0x12, and specifically DES 0x1 and 0x3.",
+      "source": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4769"
+    },
+    {
+      "event_id": 4769,
+      "xml_name": "ServiceName",
+      "ui_name": "Service Name",
+      "meaning": "Account or computer the service ticket was requested for. Computer names end with $.",
+      "source": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4769"
+    },
+    {
+      "event_id": 4769,
+      "xml_name": "TargetUserName",
+      "ui_name": "Account Name",
+      "meaning": "Implicit UPN, samAccountName@domain. A computer account ends with $ before the @.",
+      "source": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4769"
+    },
+    {
+      "event_id": 4769,
+      "xml_name": "RequestTicketHash",
+      "ui_name": "Request ticket hash",
+      "meaning": "Hash of the ticket the client sent. For a TGS request this is the presented TGT.",
+      "source": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4769"
+    },
+    {
+      "event_id": 4769,
+      "xml_name": "ServiceAvailableKeys",
+      "ui_name": "Available Keys",
+      "meaning": "Keys stored for the service account the ticket was issued to.",
+      "source": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4769"
+    },
+    {
+      "event_id": 4769,
+      "xml_name": "TransmittedServices",
+      "ui_name": "Transited Services",
+      "meaning": "SPNs requested when constrained Kerberos delegation was used. The sample value for 'none' is '-'.",
+      "source": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4769"
+    },
+    {
+      "event_id": 4769,
+      "xml_name": "LogonGuid",
+      "ui_name": "Logon GUID",
+      "meaning": "Correlates with 4624 and 4648 on the target computer. All zeros means it was not captured.",
+      "source": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4769"
+    },
+    {
+      "event_id": 4770,
+      "xml_name": "TicketEncryptionType",
+      "ui_name": "Ticket Encryption Type",
+      "meaning": "Encryption type of the renewed ticket. Microsoft's monitoring note says the event is typically informational.",
+      "source": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4770"
+    },
+    {
+      "event_id": 4771,
+      "xml_name": "Status",
+      "ui_name": "Failure Code",
+      "meaning": "0x18 is KDC_ERR_PREAUTH_FAILED, the wrong password. The event is not generated when preauthentication is disabled.",
+      "source": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4771"
+    },
+    {
+      "event_id": 4771,
+      "xml_name": "PreAuthType",
+      "ui_name": "Pre-Authentication Type",
+      "meaning": "Same type table as 4768.",
+      "source": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4771"
+    },
+    {
+      "event_id": 4624,
+      "xml_name": "LogonType",
+      "ui_name": "Logon Type",
+      "meaning": "3 is Network. 9 is NewCredentials and is not alerted on by itself.",
+      "source": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4624"
+    },
+    {
+      "event_id": 4624,
+      "xml_name": "AuthenticationPackageName",
+      "ui_name": "Authentication Package",
+      "meaning": "Kerberos, NTLM, or Negotiate. Negotiate selects Kerberos unless it cannot.",
+      "source": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4624"
+    },
+    {
+      "event_id": 4624,
+      "xml_name": "KeyLength",
+      "ui_name": "Key Length",
+      "meaning": "Always 0 when the package is Kerberos, and also 0 when Negotiate selected Kerberos.",
+      "source": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4624"
+    },
+    {
+      "event_id": 4624,
+      "xml_name": "LogonGuid",
+      "ui_name": "Logon GUID",
+      "meaning": "Same correlation value as 4769. All zeros means it was not captured.",
+      "source": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4624"
+    },
+    {
+      "event_id": 4624,
+      "xml_name": "TransmittedServices",
+      "ui_name": "Transited Services",
+      "meaning": "Populated when the logon resulted from S4U.",
+      "source": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4624"
+    },
+    {
+      "event_id": 5136,
+      "xml_name": "AttributeLDAPDisplayName",
+      "ui_name": "LDAP Display Name",
+      "meaning": "Attribute that changed. Monitor this field for a specific attribute.",
+      "source": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-5136"
+    },
+    {
+      "event_id": 5136,
+      "xml_name": "AttributeValue",
+      "ui_name": "Value",
+      "meaning": "Value added or deleted. userAccountControl is an integer.",
+      "source": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-5136"
+    },
+    {
+      "event_id": 5136,
+      "xml_name": "OperationType",
+      "ui_name": "Operation Type",
+      "meaning": "%%14674 is Value Added. %%14675 is Value Deleted.",
+      "source": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-5136"
+    },
+    {
+      "event_id": 5136,
+      "xml_name": "ObjectDN",
+      "ui_name": "DN",
+      "meaning": "Distinguished name of the object that changed.",
+      "source": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-5136"
+    },
+    {
+      "event_id": 11,
+      "xml_name": "TargetFilename",
+      "ui_name": "TargetFilename",
+      "meaning": "Sysmon FileCreate filter field. Event ID 11 records a file create or overwrite.",
+      "source": "https://learn.microsoft.com/en-us/windows/security/operating-system-security/sysmon/sysmon-configuration-files"
+    }
+  ],
+  "encryption_types": [
+    {
+      "value": "0x1",
+      "name": "DES-CBC-CRC",
+      "meaning": "Etype 1. Disabled by default since Windows 7 and Windows Server 2008 R2.",
+      "source": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4768"
+    },
+    {
+      "value": "0x3",
+      "name": "DES-CBC-MD5",
+      "meaning": "Etype 3. Disabled by default since Windows 7 and Windows Server 2008 R2.",
+      "source": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4768"
+    },
+    {
+      "value": "0x11",
+      "name": "AES128-CTS-HMAC-SHA1-96",
+      "meaning": "Etype 17. Expected AES type from Windows Vista and Windows Server 2008.",
+      "source": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4768"
+    },
+    {
+      "value": "0x12",
+      "name": "AES256-CTS-HMAC-SHA1-96",
+      "meaning": "Etype 18. Expected AES type from Windows Vista and Windows Server 2008.",
+      "source": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4768"
+    },
+    {
+      "value": "0x17",
+      "name": "RC4-HMAC",
+      "meaning": "Etype 23 in MS-KILE (RC4-HMAC). Event Table 4 name is RC4-HMAC. The advertised-etypes hex column that prints 23 as 0x18 is not used.",
+      "source": "https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/b3fa11e2-a878-4734-a9e2-2d77a5a06108"
+    },
+    {
+      "value": "0x18",
+      "name": "RC4-HMAC-EXP",
+      "meaning": "Export-grade RC4 in event Table 4. Not treated as etype 23.",
+      "source": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4768"
+    },
+    {
+      "value": "0xFFFFFFFF",
+      "name": "failure placeholder",
+      "meaning": "Shown on audit-failure events. Not a negotiated algorithm.",
+      "source": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4768"
+    }
+  ],
+  "status_codes": [
+    {
+      "value": "0x0",
+      "name": "KDC_ERR_NONE",
+      "meaning": "No error. Success on 4768 and 4769.",
+      "source": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4768"
+    },
+    {
+      "value": "0x6",
+      "name": "KDC_ERR_C_PRINCIPAL_UNKNOWN",
+      "meaning": "Client not found. Microsoft says repeated 4768 0x6 can indicate account enumeration. Not a separate analytic here.",
+      "source": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4768"
+    },
+    {
+      "value": "0xD",
+      "name": "KDC_ERR_BADOPTION",
+      "meaning": "On 4769, the SPN is not in the account's allowed-to-delegate-to list, or the TGT is about to expire.",
+      "source": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4769"
+    },
+    {
+      "value": "0x12",
+      "name": "KDC_ERR_CLIENT_REVOKED",
+      "meaning": "Account disabled, expired, or locked. Not the wrong-password analytic.",
+      "source": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4771"
+    },
+    {
+      "value": "0x18",
+      "name": "KDC_ERR_PREAUTH_FAILED",
+      "meaning": "Wrong password. Emitted on 4771, not on 4768.",
+      "source": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4771"
+    },
+    {
+      "value": "0x19",
+      "name": "KDC_ERR_PREAUTH_REQUIRED",
+      "meaning": "Additional preauthentication required. Common with clients that omit preauthentication on the first AS-REQ.",
+      "source": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4768"
+    },
+    {
+      "value": "0x20",
+      "name": "KRB_AP_ERR_TKT_EXPIRED",
+      "meaning": "Service ticket expired. Microsoft says these 4769 failures have little security relevance.",
+      "source": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4769"
+    },
+    {
+      "value": "0x25",
+      "name": "KRB_AP_ERR_SKEW",
+      "meaning": "Clock skew too great.",
+      "source": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4771"
+    }
+  ],
+  "ticket_flags": [
+    {
+      "value": "bit 1 / 0x40000000",
+      "name": "Forwardable",
+      "meaning": "Part of Microsoft's example 0x40810010.",
+      "source": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4769"
+    },
+    {
+      "value": "bit 2 / 0x20000000",
+      "name": "Forwarded",
+      "meaning": "Set in Microsoft's example 0x60810010. A TGT was forwarded or the ticket was issued from a forwarded TGT.",
+      "source": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4769"
+    },
+    {
+      "value": "bit 8 / 0x00800000",
+      "name": "Renewable",
+      "meaning": "Part of 0x40810010.",
+      "source": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4769"
+    },
+    {
+      "value": "bit 13",
+      "name": "Ok-as-delegate",
+      "meaning": "KDC sets this when the service account is trusted for delegation. Not an alert by itself.",
+      "source": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4769"
+    },
+    {
+      "value": "bit 15 / 0x00010000",
+      "name": "Name-canonicalize",
+      "meaning": "Part of 0x40810010.",
+      "source": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4769"
+    },
+    {
+      "value": "bit 27 / 0x10",
+      "name": "Renewable-ok",
+      "meaning": "Part of 0x40810010.",
+      "source": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4769"
+    },
+    {
+      "value": "bit 28 / 0x8",
+      "name": "Enc-tkt-in-skey",
+      "meaning": "RFC 4120 ENC-TKT-IN-SKEY. User-to-user: encrypt the issued ticket in the additional TGT's session key.",
+      "source": "https://www.rfc-editor.org/rfc/rfc4120"
+    }
+  ],
+  "overlap": [
+    {
+      "name": "SigmaHQ",
+      "url": "https://github.com/SigmaHQ/sigma/blob/master/rules/windows/builtin/security/win_security_kerberoasting_activity.yml",
+      "note": "Overlap reviewed; no rule text reused."
+    },
+    {
+      "name": "SigmaHQ RC4 rule",
+      "url": "https://github.com/SigmaHQ/sigma/blob/master/rules/windows/builtin/security/win_security_susp_rc4_kerberos.yml",
+      "note": "Overlap reviewed; no rule text reused."
+    },
+    {
+      "name": "OTRF OSSEM-DD",
+      "url": "https://github.com/OTRF/OSSEM-DD/blob/main/windows/etw-providers/Microsoft-Windows-Security-Auditing/events/event-4769.yml",
+      "note": "OSSEM-DD documents 4769 field names and types. This project is not a field dictionary and does not vendor that file. The added surface is the technique linkage, the auditpol gap check, and the closed-loop labelled evaluation."
+    },
+    {
+      "name": "Sigma correlation specification",
+      "url": "https://github.com/SigmaHQ/sigma-specification/blob/main/specification/sigma-correlation-rules-specification.md",
+      "note": "Count analytics are emitted as Sigma correlation rules (value_count or event_count). Absence joins, bitwise tests, and field-to-field comparisons are not Sigma and are not labelled as Sigma."
+    }
+  ],
+  "audit_event_notes": [
+    {
+      "events": "4768, 4771, 4772",
+      "note": "Kerberos Authentication Service. The Windows Server advanced-audit article lists these three events. 4772 is 'A Kerberos authentication ticket request failed'. This map does not invent 4772 fields."
+    },
+    {
+      "events": "4769, 4770",
+      "note": "Kerberos Service Ticket Operations, per the Windows Server advanced-audit article. 4770 is a renewal and Microsoft says it is typically informational, so it has no analytic. 4769 already carries failure in Status."
+    },
+    {
+      "events": "4624, 4648",
+      "note": "Logon subcategory on the computer that was accessed. 4648 is explicit credentials and is routine, including scheduled tasks. It is not an analytic."
+    },
+    {
+      "events": "5136",
+      "note": "Directory Service Changes. A write SACL on the attribute is also required. auditpol does not export SACLs, so a covered subcategory can still produce no 5136."
+    }
+  ]
+}

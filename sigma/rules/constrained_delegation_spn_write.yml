@@ -1,0 +1,26 @@
+title: "msDS-AllowedToDelegateTo value added"
+id: aa67e7f2-62ab-53c0-9f61-f029bfe7f2c1
+status: experimental
+description: "5136 Value Added for LDAP display name msDS-AllowedToDelegateTo. OperationType %%14674 is the XML form of Value Added."
+author: Vivek Asokan
+license: Apache-2.0
+date: 2026-12-15
+references:
+    - "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-5136"
+    - "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-managed-service-accounts/group-managed-service-accounts/configure-kerberos-delegation-group-managed-service-accounts"
+tags:
+    - detection.kerberos.constrained_delegation
+falsepositives:
+    - "An administrator adding a service the account is allowed to delegate to."
+level: medium
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: 5136
+        AttributeLDAPDisplayName: msDS-AllowedToDelegateTo
+        OperationType:
+            - "%%14674"
+            - Value Added
+    condition: selection

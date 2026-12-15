@@ -1,0 +1,2 @@
+This file is not an auditpol export.
+It mentions Logon in a sentence, which must not be parsed as a subcategory setting.

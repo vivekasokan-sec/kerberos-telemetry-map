@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="916" height="520" viewBox="0 0 916 520">
+<rect width="100%" height="100%" fill="#0d1117"/>
+<style>text { font-family: "DejaVu Sans Mono", monospace; font-size: 15px; }</style>
+<text x="8" y="22" fill="#3dcc7a">viveka@viveka-lab:~$ </text><text x="197" y="22" fill="#e6edf3">python3 -m kerberos_telemetry_map evaluate --samples samples/cases.json</text>
+<text x="8" y="40" fill="#e6edf3">Labelled sample score. Default posture is alert. Visibility and optional analytics are excluded.</text>
+<text x="8" y="58" fill="#e6edf3"></text>
+<text x="8" y="76" fill="#e6edf3">- Positives: 20</text>
+<text x="8" y="94" fill="#e6edf3">- Detected: 20</text>
+<text x="8" y="112" fill="#e6edf3">- Detection rate: 20/20 = 1.00000</text>
+<text x="8" y="130" fill="#e6edf3">- Benign: 32</text>
+<text x="8" y="148" fill="#e6edf3">- False positives: 7</text>
+<text x="8" y="166" fill="#e6edf3">- False-positive rate: 7/32 = 0.21875</text>
+<text x="8" y="184" fill="#e6edf3">- Blind spots: 7</text>
+<text x="8" y="202" fill="#e6edf3">- Blind-spot hits: 0</text>
+<text x="8" y="220" fill="#e6edf3">- Blind-spot hit rate: 0/7 = 0.00000</text>
+<text x="8" y="238" fill="#e6edf3"></text>
+<text x="8" y="256" fill="#e6edf3">False-positive case ids:</text>
+<text x="8" y="274" fill="#e6edf3">- fp_authorized_asrep</text>
+<text x="8" y="292" fill="#e6edf3">- fp_authorized_rbcd</text>
+<text x="8" y="310" fill="#e6edf3">- fp_authorized_constrained</text>
+<text x="8" y="328" fill="#e6edf3">- fp_collection_gap_tgt</text>
+<text x="8" y="346" fill="#e6edf3">- fp_collection_gap_logon</text>
+<text x="8" y="364" fill="#e6edf3">- fp_authorized_protocol_transition</text>
+<text x="8" y="382" fill="#e6edf3">- fp_authorized_no_preauth_flag</text>
+<text x="8" y="400" fill="#e6edf3"></text>
+<text x="8" y="418" fill="#e6edf3">Reproduce:</text>
+<text x="8" y="436" fill="#e6edf3"></text>
+<text x="8" y="454" fill="#e6edf3">    python -m kerberos_telemetry_map evaluate --samples samples/cases.json</text>
+<text x="8" y="472" fill="#e6edf3"></text>
+</svg>

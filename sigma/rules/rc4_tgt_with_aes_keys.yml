@@ -1,0 +1,35 @@
+title: "User TGT issued with RC4 while AES keys exist"
+id: e7936fe5-0529-522d-818e-5bb48287b5de
+status: experimental
+description: "4768 success, PreAuthType 2, service krbtgt, TicketEncryptionType 0x17 or 0x18, AccountAvailableKeys contains AES, caller is not a computer account."
+author: Vivek Asokan
+license: Apache-2.0
+date: 2026-12-15
+references:
+    - "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4768"
+    - "https://attack.mitre.org/techniques/T1550/002/"
+    - "https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/b3fa11e2-a878-4734-a9e2-2d77a5a06108"
+tags:
+    - attack.lateral_movement
+    - attack.t1550.002
+falsepositives:
+    - "A user client that still requests RC4 even though the account has an AES key."
+level: medium
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: 4768
+        Status: "0x0"
+        PreAuthType: "2"
+        ServiceName: krbtgt
+        TicketEncryptionType:
+            - "0x17"
+            - "0x18"
+        AccountAvailableKeys|contains: AES
+    filter_computer_upn:
+        TargetUserName|contains: '$@'
+    filter_computer_sam:
+        TargetUserName|endswith: '$'
+    condition: selection and not 1 of filter_*

@@ -1,0 +1,26 @@
+title: "TGT issued without Kerberos preauthentication"
+id: 59b102dc-3e6e-5a55-a8ad-da863003a2cf
+status: experimental
+description: "4768 success for service krbtgt with Pre-Authentication Type 0. Microsoft describes type 0 as logon without preauthentication. PreAuthType is the XML text. Keep it as text 0, not a boolean."
+author: Vivek Asokan
+license: Apache-2.0
+date: 2026-12-15
+references:
+    - "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4768"
+    - "https://attack.mitre.org/techniques/T1558/004/"
+tags:
+    - attack.credential_access
+    - attack.t1558.004
+falsepositives:
+    - "Accounts intentionally configured not to require preauthentication."
+level: medium
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: 4768
+        Status: "0x0"
+        PreAuthType: "0"
+        ServiceName: krbtgt
+    condition: selection

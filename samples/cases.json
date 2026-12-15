@@ -1,0 +1,2601 @@
+{
+  "description": "Synthetic EVTX-shaped JSON for the viveka.lab directory. Operator Vivek A. Hosts are VIVEKA-DC, VIVEKA-FTS, VIVEKA-CL1, VIVEKA-CL2, VIVEKA-CA, VIVEKA-WEB, and VIVEKA-SQL. Addresses are documentation ranges. Ticket hashes are placeholders, not ticket material.",
+  "cases": [
+    {
+      "id": "pos_kerberoast_rc4",
+      "label": "positive",
+      "technique": "kerberoasting",
+      "summary": "Three RC4 service tickets for AES-capable services from one address inside five minutes.",
+      "expect_alert_ids": [
+        "kerberoasting_rc4_downgrade_burst"
+      ],
+      "expect_visibility_ids": [],
+      "events": [
+        {
+          "TimeCreated": "2026-03-01T12:00:00Z",
+          "EventID": 4769,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.admin@viveka.lab",
+            "TargetDomainName": "VIVEKA",
+            "ServiceName": "HTTP/VIVEKA-FTS.viveka.lab",
+            "ServiceSid": "S-1-5-21-0000000001-0000000002-0000000003-1102",
+            "TicketEncryptionType": "0x17",
+            "TicketOptions": "0x40810010",
+            "Status": "0x0",
+            "IpAddress": "::ffff:203.0.113.10",
+            "IpPort": "49200",
+            "TransmittedServices": "-",
+            "ServiceAvailableKeys": "AES-SHA1, RC4"
+          }
+        },
+        {
+          "TimeCreated": "2026-03-01T12:01:00Z",
+          "EventID": 4769,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.admin@viveka.lab",
+            "TargetDomainName": "VIVEKA",
+            "ServiceName": "HTTP/VIVEKA-WEB.viveka.lab",
+            "ServiceSid": "S-1-5-21-0000000001-0000000002-0000000003-1102",
+            "TicketEncryptionType": "0x17",
+            "TicketOptions": "0x40810010",
+            "Status": "0x0",
+            "IpAddress": "::ffff:203.0.113.10",
+            "IpPort": "49200",
+            "TransmittedServices": "-",
+            "ServiceAvailableKeys": "AES-SHA1, RC4"
+          }
+        },
+        {
+          "TimeCreated": "2026-03-01T12:02:00Z",
+          "EventID": 4769,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.admin@viveka.lab",
+            "TargetDomainName": "VIVEKA",
+            "ServiceName": "cifs/VIVEKA-FTS.viveka.lab",
+            "ServiceSid": "S-1-5-21-0000000001-0000000002-0000000003-1102",
+            "TicketEncryptionType": "0x17",
+            "TicketOptions": "0x40810010",
+            "Status": "0x0",
+            "IpAddress": "::ffff:203.0.113.10",
+            "IpPort": "49200",
+            "TransmittedServices": "-",
+            "ServiceAvailableKeys": "AES-SHA1, RC4"
+          }
+        }
+      ]
+    },
+    {
+      "id": "pos_kerberoast_rc4_export",
+      "label": "positive",
+      "technique": "kerberoasting",
+      "summary": "Same shape with TicketEncryptionType 0x18 (RC4-HMAC-EXP in event Table 4).",
+      "expect_alert_ids": [
+        "kerberoasting_rc4_downgrade_burst"
+      ],
+      "expect_visibility_ids": [],
+      "events": [
+        {
+          "TimeCreated": "2026-03-01T12:00:00Z",
+          "EventID": 4769,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.admin@viveka.lab",
+            "TargetDomainName": "VIVEKA",
+            "ServiceName": "HTTP/VIVEKA-CA.viveka.lab",
+            "ServiceSid": "S-1-5-21-0000000001-0000000002-0000000003-1102",
+            "TicketEncryptionType": "0x18",
+            "TicketOptions": "0x40810010",
+            "Status": "0x0",
+            "IpAddress": "::ffff:203.0.113.11",
+            "IpPort": "49200",
+            "TransmittedServices": "-",
+            "ServiceAvailableKeys": "AES-SHA1, RC4"
+          }
+        },
+        {
+          "TimeCreated": "2026-03-01T12:01:00Z",
+          "EventID": 4769,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.admin@viveka.lab",
+            "TargetDomainName": "VIVEKA",
+            "ServiceName": "cifs/VIVEKA-CL2.viveka.lab",
+            "ServiceSid": "S-1-5-21-0000000001-0000000002-0000000003-1102",
+            "TicketEncryptionType": "0x18",
+            "TicketOptions": "0x40810010",
+            "Status": "0x0",
+            "IpAddress": "::ffff:203.0.113.11",
+            "IpPort": "49200",
+            "TransmittedServices": "-",
+            "ServiceAvailableKeys": "AES-SHA1, RC4"
+          }
+        },
+        {
+          "TimeCreated": "2026-03-01T12:02:00Z",
+          "EventID": 4769,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.admin@viveka.lab",
+            "TargetDomainName": "VIVEKA",
+            "ServiceName": "MSSQLSvc/VIVEKA-SQL.viveka.lab:1433",
+            "ServiceSid": "S-1-5-21-0000000001-0000000002-0000000003-1102",
+            "TicketEncryptionType": "0x18",
+            "TicketOptions": "0x40810010",
+            "Status": "0x0",
+            "IpAddress": "::ffff:203.0.113.11",
+            "IpPort": "49200",
+            "TransmittedServices": "-",
+            "ServiceAvailableKeys": "AES-SHA1, RC4"
+          }
+        }
+      ]
+    },
+    {
+      "id": "pos_asrep_rc4",
+      "label": "positive",
+      "technique": "asrep_roasting",
+      "summary": "4768 success for krbtgt with PreAuthType 0 and RC4.",
+      "expect_alert_ids": [
+        "asrep_preauth_not_used"
+      ],
+      "expect_visibility_ids": [],
+      "events": [
+        {
+          "TimeCreated": "2026-03-01T12:00:00Z",
+          "EventID": 4768,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.lab@viveka.lab",
+            "TargetDomainName": "VIVEKA",
+            "ServiceName": "krbtgt",
+            "ServiceSid": "S-1-5-21-0000000001-0000000002-0000000003-502",
+            "TicketEncryptionType": "0x17",
+            "TicketOptions": "0x40810010",
+            "Status": "0x0",
+            "PreAuthType": "0",
+            "IpAddress": "::ffff:203.0.113.10",
+            "IpPort": "49200"
+          }
+        }
+      ]
+    },
+    {
+      "id": "pos_asrep_aes",
+      "label": "positive",
+      "technique": "asrep_roasting",
+      "summary": "4768 success for krbtgt with PreAuthType 0 and AES256. The analytic is not RC4-only.",
+      "expect_alert_ids": [
+        "asrep_preauth_not_used"
+      ],
+      "expect_visibility_ids": [],
+      "events": [
+        {
+          "TimeCreated": "2026-03-01T12:00:00Z",
+          "EventID": 4768,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.lab@viveka.lab",
+            "TargetDomainName": "VIVEKA",
+            "ServiceName": "krbtgt",
+            "ServiceSid": "S-1-5-21-0000000001-0000000002-0000000003-502",
+            "TicketEncryptionType": "0x12",
+            "TicketOptions": "0x40810010",
+            "Status": "0x0",
+            "PreAuthType": "0",
+            "IpAddress": "::ffff:203.0.113.10",
+            "IpPort": "49200",
+            "AccountAvailableKeys": "AES-SHA1, RC4"
+          }
+        }
+      ]
+    },
+    {
+      "id": "pos_asrep_uac",
+      "label": "positive",
+      "technique": "asrep_roasting",
+      "summary": "5136 adds userAccountControl 4194816 (512 plus DONT_REQUIRE_PREAUTH).",
+      "expect_alert_ids": [
+        "asrep_preauth_flag_added"
+      ],
+      "expect_visibility_ids": [],
+      "events": [
+        {
+          "TimeCreated": "2026-03-01T12:00:00Z",
+          "EventID": 5136,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "ObjectDN": "CN=viveka.lab,CN=Users,DC=viveka,DC=lab",
+            "ObjectClass": "user",
+            "AttributeLDAPDisplayName": "userAccountControl",
+            "AttributeValue": "4194816",
+            "OperationType": "%%14674",
+            "SubjectUserName": "viveka.admin",
+            "SubjectDomainName": "VIVEKA"
+          }
+        }
+      ]
+    },
+    {
+      "id": "pos_golden",
+      "label": "positive",
+      "technique": "golden_ticket",
+      "summary": "4769 presents a TGT hash that the 4768 in the case did not issue.",
+      "expect_alert_ids": [
+        "tgt_not_issued_in_case"
+      ],
+      "expect_visibility_ids": [],
+      "events": [
+        {
+          "TimeCreated": "2026-03-01T12:00:00Z",
+          "EventID": 4768,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.ops@viveka.lab",
+            "TargetDomainName": "VIVEKA",
+            "ServiceName": "krbtgt",
+            "ServiceSid": "S-1-5-21-0000000001-0000000002-0000000003-502",
+            "TicketEncryptionType": "0x12",
+            "TicketOptions": "0x40810010",
+            "Status": "0x0",
+            "PreAuthType": "2",
+            "IpAddress": "::ffff:203.0.113.10",
+            "IpPort": "49200",
+            "AccountAvailableKeys": "AES-SHA1, RC4",
+            "ResponseTicket": "sha256:example-unrelated-tgt"
+          }
+        },
+        {
+          "TimeCreated": "2026-03-01T12:00:00Z",
+          "EventID": 4769,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.admin@viveka.lab",
+            "TargetDomainName": "VIVEKA",
+            "ServiceName": "HTTP/VIVEKA-FTS.viveka.lab",
+            "ServiceSid": "S-1-5-21-0000000001-0000000002-0000000003-1102",
+            "TicketEncryptionType": "0x12",
+            "TicketOptions": "0x40810010",
+            "Status": "0x0",
+            "IpAddress": "::ffff:203.0.113.10",
+            "IpPort": "49200",
+            "TransmittedServices": "-",
+            "RequestTicketHash": "sha256:example-forged-tgt"
+          }
+        }
+      ]
+    },
+    {
+      "id": "pos_diamond",
+      "label": "positive",
+      "technique": "diamond_ticket",
+      "summary": "4768 issued one hash and 4769 presented a different hash. Same analytic as golden.",
+      "expect_alert_ids": [
+        "tgt_not_issued_in_case"
+      ],
+      "expect_visibility_ids": [],
+      "events": [
+        {
+          "TimeCreated": "2026-03-01T12:00:00Z",
+          "EventID": 4768,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.admin@viveka.lab",
+            "TargetDomainName": "VIVEKA",
+            "ServiceName": "krbtgt",
+            "ServiceSid": "S-1-5-21-0000000001-0000000002-0000000003-502",
+            "TicketEncryptionType": "0x12",
+            "TicketOptions": "0x40810010",
+            "Status": "0x0",
+            "PreAuthType": "2",
+            "IpAddress": "::ffff:203.0.113.10",
+            "IpPort": "49200",
+            "AccountAvailableKeys": "AES-SHA1, RC4",
+            "ResponseTicket": "sha256:example-issued-tgt"
+          }
+        },
+        {
+          "TimeCreated": "2026-03-01T12:00:00Z",
+          "EventID": 4769,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.admin@viveka.lab",
+            "TargetDomainName": "VIVEKA",
+            "ServiceName": "cifs/VIVEKA-FTS.viveka.lab",
+            "ServiceSid": "S-1-5-21-0000000001-0000000002-0000000003-1102",
+            "TicketEncryptionType": "0x12",
+            "TicketOptions": "0x40810010",
+            "Status": "0x0",
+            "IpAddress": "::ffff:203.0.113.10",
+            "IpPort": "49200",
+            "TransmittedServices": "-",
+            "RequestTicketHash": "sha256:example-modified-tgt"
+          }
+        }
+      ]
+    },
+    {
+      "id": "pos_sapphire",
+      "label": "positive",
+      "technique": "sapphire_ticket",
+      "summary": "4769 has ENC-TKT-IN-SKEY and the service name equals the caller. The TGT hash matches.",
+      "expect_alert_ids": [
+        "u2u_ticket_to_self"
+      ],
+      "expect_visibility_ids": [],
+      "events": [
+        {
+          "TimeCreated": "2026-03-01T12:00:00Z",
+          "EventID": 4768,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.admin@viveka.lab",
+            "TargetDomainName": "VIVEKA",
+            "ServiceName": "krbtgt",
+            "ServiceSid": "S-1-5-21-0000000001-0000000002-0000000003-502",
+            "TicketEncryptionType": "0x12",
+            "TicketOptions": "0x40810010",
+            "Status": "0x0",
+            "PreAuthType": "2",
+            "IpAddress": "::ffff:203.0.113.10",
+            "IpPort": "49200",
+            "AccountAvailableKeys": "AES-SHA1, RC4",
+            "ResponseTicket": "sha256:example-issued-tgt"
+          }
+        },
+        {
+          "TimeCreated": "2026-03-01T12:00:00Z",
+          "EventID": 4769,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.admin@viveka.lab",
+            "TargetDomainName": "VIVEKA",
+            "ServiceName": "viveka.admin",
+            "ServiceSid": "S-1-5-21-0000000001-0000000002-0000000003-1102",
+            "TicketEncryptionType": "0x12",
+            "TicketOptions": "0x40810018",
+            "Status": "0x0",
+            "IpAddress": "::ffff:203.0.113.10",
+            "IpPort": "49200",
+            "TransmittedServices": "-",
+            "RequestTicketHash": "sha256:example-issued-tgt"
+          }
+        }
+      ]
+    },
+    {
+      "id": "pos_silver",
+      "label": "positive",
+      "technique": "silver_ticket",
+      "summary": "4624 network logon with the Kerberos package and a non-zero LogonGuid, and no 4769.",
+      "expect_alert_ids": [
+        "silver_without_service_ticket"
+      ],
+      "expect_visibility_ids": [],
+      "events": [
+        {
+          "TimeCreated": "2026-03-01T12:00:00Z",
+          "EventID": 4624,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-CL1.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.ops",
+            "TargetDomainName": "VIVEKA",
+            "LogonType": "3",
+            "AuthenticationPackageName": "Kerberos",
+            "KeyLength": "0",
+            "LogonGuid": "{aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee}",
+            "IpAddress": "203.0.113.10",
+            "TransmittedServices": "-"
+          }
+        }
+      ]
+    },
+    {
+      "id": "pos_overpass",
+      "label": "positive",
+      "technique": "overpass_the_hash",
+      "summary": "User 4768 uses RC4 with preauthentication while AccountAvailableKeys contains AES.",
+      "expect_alert_ids": [
+        "rc4_tgt_with_aes_keys"
+      ],
+      "expect_visibility_ids": [],
+      "events": [
+        {
+          "TimeCreated": "2026-03-01T12:00:00Z",
+          "EventID": 4768,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.admin@viveka.lab",
+            "TargetDomainName": "VIVEKA",
+            "ServiceName": "krbtgt",
+            "ServiceSid": "S-1-5-21-0000000001-0000000002-0000000003-502",
+            "TicketEncryptionType": "0x17",
+            "TicketOptions": "0x40810010",
+            "Status": "0x0",
+            "PreAuthType": "2",
+            "IpAddress": "::ffff:203.0.113.10",
+            "IpPort": "49200",
+            "AccountAvailableKeys": "AES-SHA1, RC4"
+          }
+        }
+      ]
+    },
+    {
+      "id": "pos_unconstrained",
+      "label": "positive",
+      "technique": "unconstrained_delegation",
+      "summary": "5136 adds userAccountControl 524800 (512 plus TRUSTED_FOR_DELEGATION) on a user.",
+      "expect_alert_ids": [
+        "unconstrained_delegation_flag"
+      ],
+      "expect_visibility_ids": [],
+      "events": [
+        {
+          "TimeCreated": "2026-03-01T12:00:00Z",
+          "EventID": 5136,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "ObjectDN": "CN=svc-viveka-backup,CN=Users,DC=viveka,DC=lab",
+            "ObjectClass": "user",
+            "AttributeLDAPDisplayName": "userAccountControl",
+            "AttributeValue": "524800",
+            "OperationType": "%%14674",
+            "SubjectUserName": "viveka.admin",
+            "SubjectDomainName": "VIVEKA"
+          }
+        }
+      ]
+    },
+    {
+      "id": "pos_constrained_spn",
+      "label": "positive",
+      "technique": "constrained_delegation",
+      "summary": "5136 adds msDS-AllowedToDelegateTo.",
+      "expect_alert_ids": [
+        "constrained_delegation_spn_write"
+      ],
+      "expect_visibility_ids": [],
+      "events": [
+        {
+          "TimeCreated": "2026-03-01T12:00:00Z",
+          "EventID": 5136,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "ObjectDN": "CN=svc-viveka-backup,CN=Users,DC=viveka,DC=lab",
+            "ObjectClass": "user",
+            "AttributeLDAPDisplayName": "msDS-AllowedToDelegateTo",
+            "AttributeValue": "HTTP/VIVEKA-WEB.viveka.lab",
+            "OperationType": "%%14674",
+            "SubjectUserName": "viveka.admin",
+            "SubjectDomainName": "VIVEKA"
+          }
+        }
+      ]
+    },
+    {
+      "id": "pos_s4u_protocol_transition",
+      "label": "positive",
+      "technique": "s4u",
+      "summary": "5136 adds userAccountControl 16777728 (512 plus TRUSTED_TO_AUTH_FOR_DELEGATION).",
+      "expect_alert_ids": [
+        "protocol_transition_flag"
+      ],
+      "expect_visibility_ids": [],
+      "events": [
+        {
+          "TimeCreated": "2026-03-01T12:00:00Z",
+          "EventID": 5136,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "ObjectDN": "CN=svc-viveka-backup,CN=Users,DC=viveka,DC=lab",
+            "ObjectClass": "user",
+            "AttributeLDAPDisplayName": "userAccountControl",
+            "AttributeValue": "16777728",
+            "OperationType": "%%14674",
+            "SubjectUserName": "viveka.admin",
+            "SubjectDomainName": "VIVEKA"
+          }
+        }
+      ]
+    },
+    {
+      "id": "pos_rbcd",
+      "label": "positive",
+      "technique": "rbcd",
+      "summary": "5136 adds msDS-AllowedToActOnBehalfOfOtherIdentity.",
+      "expect_alert_ids": [
+        "rbcd_acl_write"
+      ],
+      "expect_visibility_ids": [],
+      "events": [
+        {
+          "TimeCreated": "2026-03-01T12:00:00Z",
+          "EventID": 5136,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "ObjectDN": "CN=svc-viveka-backup,CN=Users,DC=viveka,DC=lab",
+            "ObjectClass": "user",
+            "AttributeLDAPDisplayName": "msDS-AllowedToActOnBehalfOfOtherIdentity",
+            "AttributeValue": "O:DAG:DAD:(A;;CCDCLCSWRPWPDTLOCRSDRCWDWO;;;S-1-5-21-0000000001-0000000002-0000000003-1110)",
+            "OperationType": "%%14674",
+            "SubjectUserName": "viveka.admin",
+            "SubjectDomainName": "VIVEKA"
+          }
+        }
+      ]
+    },
+    {
+      "id": "pos_des_service",
+      "label": "positive",
+      "technique": "weak_des_encryption",
+      "summary": "4769 success with TicketEncryptionType 0x1 (DES-CBC-CRC).",
+      "expect_alert_ids": [
+        "des_ticket_issued"
+      ],
+      "expect_visibility_ids": [],
+      "events": [
+        {
+          "TimeCreated": "2026-03-01T12:00:00Z",
+          "EventID": 4769,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.admin@viveka.lab",
+            "TargetDomainName": "VIVEKA",
+            "ServiceName": "HTTP/VIVEKA-CA.viveka.lab",
+            "ServiceSid": "S-1-5-21-0000000001-0000000002-0000000003-1102",
+            "TicketEncryptionType": "0x1",
+            "TicketOptions": "0x40810010",
+            "Status": "0x0",
+            "IpAddress": "::ffff:203.0.113.10",
+            "IpPort": "49200",
+            "TransmittedServices": "-"
+          }
+        }
+      ]
+    },
+    {
+      "id": "pos_des_tgt",
+      "label": "positive",
+      "technique": "weak_des_encryption",
+      "summary": "4768 success with TicketEncryptionType 0x3 (DES-CBC-MD5).",
+      "expect_alert_ids": [
+        "des_ticket_issued"
+      ],
+      "expect_visibility_ids": [],
+      "events": [
+        {
+          "TimeCreated": "2026-03-01T12:00:00Z",
+          "EventID": 4768,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.admin@viveka.lab",
+            "TargetDomainName": "VIVEKA",
+            "ServiceName": "krbtgt",
+            "ServiceSid": "S-1-5-21-0000000001-0000000002-0000000003-502",
+            "TicketEncryptionType": "0x3",
+            "TicketOptions": "0x40810010",
+            "Status": "0x0",
+            "PreAuthType": "2",
+            "IpAddress": "::ffff:203.0.113.10",
+            "IpPort": "49200"
+          }
+        }
+      ]
+    },
+    {
+      "id": "pos_password_guessing",
+      "label": "positive",
+      "technique": "kerberos_password_guessing",
+      "summary": "Six 4771 events with Status 0x18 for one account and one address inside ten minutes.",
+      "expect_alert_ids": [
+        "kerberos_password_guessing"
+      ],
+      "expect_visibility_ids": [],
+      "events": [
+        {
+          "TimeCreated": "2026-03-01T12:00:00Z",
+          "EventID": 4771,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.admin@viveka.lab",
+            "TargetDomainName": "VIVEKA",
+            "ServiceName": "krbtgt",
+            "Status": "0x18",
+            "PreAuthType": "2",
+            "IpAddress": "::ffff:192.0.2.20",
+            "IpPort": "49200"
+          }
+        },
+        {
+          "TimeCreated": "2026-03-01T12:01:00Z",
+          "EventID": 4771,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.admin@viveka.lab",
+            "TargetDomainName": "VIVEKA",
+            "ServiceName": "krbtgt",
+            "Status": "0x18",
+            "PreAuthType": "2",
+            "IpAddress": "::ffff:192.0.2.20",
+            "IpPort": "49200"
+          }
+        },
+        {
+          "TimeCreated": "2026-03-01T12:02:00Z",
+          "EventID": 4771,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.admin@viveka.lab",
+            "TargetDomainName": "VIVEKA",
+            "ServiceName": "krbtgt",
+            "Status": "0x18",
+            "PreAuthType": "2",
+            "IpAddress": "::ffff:192.0.2.20",
+            "IpPort": "49200"
+          }
+        },
+        {
+          "TimeCreated": "2026-03-01T12:03:00Z",
+          "EventID": 4771,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.admin@viveka.lab",
+            "TargetDomainName": "VIVEKA",
+            "ServiceName": "krbtgt",
+            "Status": "0x18",
+            "PreAuthType": "2",
+            "IpAddress": "::ffff:192.0.2.20",
+            "IpPort": "49200"
+          }
+        },
+        {
+          "TimeCreated": "2026-03-01T12:04:00Z",
+          "EventID": 4771,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.admin@viveka.lab",
+            "TargetDomainName": "VIVEKA",
+            "ServiceName": "krbtgt",
+            "Status": "0x18",
+            "PreAuthType": "2",
+            "IpAddress": "::ffff:192.0.2.20",
+            "IpPort": "49200"
+          }
+        },
+        {
+          "TimeCreated": "2026-03-01T12:05:00Z",
+          "EventID": 4771,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.admin@viveka.lab",
+            "TargetDomainName": "VIVEKA",
+            "ServiceName": "krbtgt",
+            "Status": "0x18",
+            "PreAuthType": "2",
+            "IpAddress": "::ffff:192.0.2.20",
+            "IpPort": "49200"
+          }
+        }
+      ]
+    },
+    {
+      "id": "pos_password_spraying",
+      "label": "positive",
+      "technique": "kerberos_password_spraying",
+      "summary": "Five accounts fail 4771 Status 0x18 from one address inside ten minutes.",
+      "expect_alert_ids": [
+        "kerberos_password_spraying"
+      ],
+      "expect_visibility_ids": [],
+      "events": [
+        {
+          "TimeCreated": "2026-03-01T12:00:00Z",
+          "EventID": 4771,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.admin@viveka.lab",
+            "TargetDomainName": "VIVEKA",
+            "ServiceName": "krbtgt",
+            "Status": "0x18",
+            "PreAuthType": "2",
+            "IpAddress": "::ffff:198.51.100.30",
+            "IpPort": "49200"
+          }
+        },
+        {
+          "TimeCreated": "2026-03-01T12:01:00Z",
+          "EventID": 4771,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.ops@viveka.lab",
+            "TargetDomainName": "VIVEKA",
+            "ServiceName": "krbtgt",
+            "Status": "0x18",
+            "PreAuthType": "2",
+            "IpAddress": "::ffff:198.51.100.30",
+            "IpPort": "49200"
+          }
+        },
+        {
+          "TimeCreated": "2026-03-01T12:02:00Z",
+          "EventID": 4771,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.audit@viveka.lab",
+            "TargetDomainName": "VIVEKA",
+            "ServiceName": "krbtgt",
+            "Status": "0x18",
+            "PreAuthType": "2",
+            "IpAddress": "::ffff:198.51.100.30",
+            "IpPort": "49200"
+          }
+        },
+        {
+          "TimeCreated": "2026-03-01T12:03:00Z",
+          "EventID": 4771,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.lab@viveka.lab",
+            "TargetDomainName": "VIVEKA",
+            "ServiceName": "krbtgt",
+            "Status": "0x18",
+            "PreAuthType": "2",
+            "IpAddress": "::ffff:198.51.100.30",
+            "IpPort": "49200"
+          }
+        },
+        {
+          "TimeCreated": "2026-03-01T12:04:00Z",
+          "EventID": 4771,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "TargetUserName": "svc-viveka-backup@viveka.lab",
+            "TargetDomainName": "VIVEKA",
+            "ServiceName": "krbtgt",
+            "Status": "0x18",
+            "PreAuthType": "2",
+            "IpAddress": "::ffff:198.51.100.30",
+            "IpPort": "49200"
+          }
+        }
+      ]
+    },
+    {
+      "id": "pos_ccache_uid",
+      "label": "positive",
+      "technique": "ccache_files",
+      "summary": "Sysmon Event ID 11 creates a file whose name contains krb5cc_.",
+      "expect_alert_ids": [
+        "ccache_file_create"
+      ],
+      "expect_visibility_ids": [],
+      "events": [
+        {
+          "TimeCreated": "2026-03-01T12:00:00Z",
+          "EventID": 11,
+          "Channel": "Microsoft-Windows-Sysmon/Operational",
+          "Provider": "Microsoft-Windows-Sysmon",
+          "Computer": "VIVEKA-CL1.viveka.lab",
+          "EventData": {
+            "TargetFilename": "C:\\Users\\Public\\krb5cc_1000",
+            "Image": "C:\\Windows\\System32\\example.exe"
+          }
+        }
+      ]
+    },
+    {
+      "id": "pos_ccache_file",
+      "label": "positive",
+      "technique": "ccache_files",
+      "summary": "Sysmon Event ID 11 creates a file named krb5.ccache.",
+      "expect_alert_ids": [
+        "ccache_file_create"
+      ],
+      "expect_visibility_ids": [],
+      "events": [
+        {
+          "TimeCreated": "2026-03-01T12:00:00Z",
+          "EventID": 11,
+          "Channel": "Microsoft-Windows-Sysmon/Operational",
+          "Provider": "Microsoft-Windows-Sysmon",
+          "Computer": "VIVEKA-CL1.viveka.lab",
+          "EventData": {
+            "TargetFilename": "C:\\Users\\Public\\cache\\krb5.ccache",
+            "Image": "C:\\Windows\\System32\\example.exe"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tn_aes_tgs",
+      "label": "benign",
+      "technique": "kerberoasting",
+      "summary": "One AES256 service ticket.",
+      "expect_alert_ids": [],
+      "expect_visibility_ids": [],
+      "events": [
+        {
+          "TimeCreated": "2026-03-01T12:00:00Z",
+          "EventID": 4769,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.admin@viveka.lab",
+            "TargetDomainName": "VIVEKA",
+            "ServiceName": "HTTP/VIVEKA-FTS.viveka.lab",
+            "ServiceSid": "S-1-5-21-0000000001-0000000002-0000000003-1102",
+            "TicketEncryptionType": "0x12",
+            "TicketOptions": "0x40810010",
+            "Status": "0x0",
+            "IpAddress": "::ffff:203.0.113.10",
+            "IpPort": "49200",
+            "TransmittedServices": "-",
+            "ServiceAvailableKeys": "AES-SHA1, RC4"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tn_rc4_computer_service",
+      "label": "benign",
+      "technique": "kerberoasting",
+      "summary": "RC4 ticket for a computer account service name.",
+      "expect_alert_ids": [],
+      "expect_visibility_ids": [],
+      "events": [
+        {
+          "TimeCreated": "2026-03-01T12:00:00Z",
+          "EventID": 4769,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.admin@viveka.lab",
+            "TargetDomainName": "VIVEKA",
+            "ServiceName": "VIVEKA-CL1$",
+            "ServiceSid": "S-1-5-21-0000000001-0000000002-0000000003-1102",
+            "TicketEncryptionType": "0x17",
+            "TicketOptions": "0x40810010",
+            "Status": "0x0",
+            "IpAddress": "::ffff:203.0.113.10",
+            "IpPort": "49200",
+            "TransmittedServices": "-",
+            "ServiceAvailableKeys": "AES-SHA1, RC4"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tn_rc4_krbtgt",
+      "label": "benign",
+      "technique": "kerberoasting",
+      "summary": "RC4 ticket whose service is krbtgt.",
+      "expect_alert_ids": [],
+      "expect_visibility_ids": [],
+      "events": [
+        {
+          "TimeCreated": "2026-03-01T12:00:00Z",
+          "EventID": 4769,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.admin@viveka.lab",
+            "TargetDomainName": "VIVEKA",
+            "ServiceName": "krbtgt",
+            "ServiceSid": "S-1-5-21-0000000001-0000000002-0000000003-1102",
+            "TicketEncryptionType": "0x17",
+            "TicketOptions": "0x40810010",
+            "Status": "0x0",
+            "IpAddress": "::ffff:203.0.113.10",
+            "IpPort": "49200",
+            "TransmittedServices": "-",
+            "ServiceAvailableKeys": "AES-SHA1, RC4"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tn_two_rc4_spns",
+      "label": "benign",
+      "technique": "kerberoasting",
+      "summary": "Two RC4 AES-capable service tickets, under the distinct-service threshold.",
+      "expect_alert_ids": [],
+      "expect_visibility_ids": [],
+      "events": [
+        {
+          "TimeCreated": "2026-03-01T12:00:00Z",
+          "EventID": 4769,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.admin@viveka.lab",
+            "TargetDomainName": "VIVEKA",
+            "ServiceName": "HTTP/VIVEKA-FTS.viveka.lab",
+            "ServiceSid": "S-1-5-21-0000000001-0000000002-0000000003-1102",
+            "TicketEncryptionType": "0x17",
+            "TicketOptions": "0x40810010",
+            "Status": "0x0",
+            "IpAddress": "::ffff:203.0.113.10",
+            "IpPort": "49200",
+            "TransmittedServices": "-",
+            "ServiceAvailableKeys": "AES-SHA1, RC4"
+          }
+        },
+        {
+          "TimeCreated": "2026-03-01T12:01:00Z",
+          "EventID": 4769,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.admin@viveka.lab",
+            "TargetDomainName": "VIVEKA",
+            "ServiceName": "HTTP/VIVEKA-WEB.viveka.lab",
+            "ServiceSid": "S-1-5-21-0000000001-0000000002-0000000003-1102",
+            "TicketEncryptionType": "0x17",
+            "TicketOptions": "0x40810010",
+            "Status": "0x0",
+            "IpAddress": "::ffff:203.0.113.10",
+            "IpPort": "49200",
+            "TransmittedServices": "-",
+            "ServiceAvailableKeys": "AES-SHA1, RC4"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tn_rc4_without_aes_keys",
+      "label": "benign",
+      "technique": "kerberoasting",
+      "summary": "Three RC4 service tickets whose ServiceAvailableKeys list only RC4.",
+      "expect_alert_ids": [],
+      "expect_visibility_ids": [],
+      "events": [
+        {
+          "TimeCreated": "2026-03-01T12:00:00Z",
+          "EventID": 4769,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.admin@viveka.lab",
+            "TargetDomainName": "VIVEKA",
+            "ServiceName": "HTTP/VIVEKA-FTS.viveka.lab",
+            "ServiceSid": "S-1-5-21-0000000001-0000000002-0000000003-1102",
+            "TicketEncryptionType": "0x17",
+            "TicketOptions": "0x40810010",
+            "Status": "0x0",
+            "IpAddress": "::ffff:203.0.113.10",
+            "IpPort": "49200",
+            "TransmittedServices": "-",
+            "ServiceAvailableKeys": "RC4"
+          }
+        },
+        {
+          "TimeCreated": "2026-03-01T12:01:00Z",
+          "EventID": 4769,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.admin@viveka.lab",
+            "TargetDomainName": "VIVEKA",
+            "ServiceName": "HTTP/VIVEKA-WEB.viveka.lab",
+            "ServiceSid": "S-1-5-21-0000000001-0000000002-0000000003-1102",
+            "TicketEncryptionType": "0x17",
+            "TicketOptions": "0x40810010",
+            "Status": "0x0",
+            "IpAddress": "::ffff:203.0.113.10",
+            "IpPort": "49200",
+            "TransmittedServices": "-",
+            "ServiceAvailableKeys": "RC4"
+          }
+        },
+        {
+          "TimeCreated": "2026-03-01T12:02:00Z",
+          "EventID": 4769,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.admin@viveka.lab",
+            "TargetDomainName": "VIVEKA",
+            "ServiceName": "cifs/VIVEKA-FTS.viveka.lab",
+            "ServiceSid": "S-1-5-21-0000000001-0000000002-0000000003-1102",
+            "TicketEncryptionType": "0x17",
+            "TicketOptions": "0x40810010",
+            "Status": "0x0",
+            "IpAddress": "::ffff:203.0.113.10",
+            "IpPort": "49200",
+            "TransmittedServices": "-",
+            "ServiceAvailableKeys": "RC4"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tn_rc4_outside_window",
+      "label": "benign",
+      "technique": "kerberoasting",
+      "summary": "Three RC4 AES-capable service tickets spaced two hours apart.",
+      "expect_alert_ids": [],
+      "expect_visibility_ids": [],
+      "events": [
+        {
+          "TimeCreated": "2026-03-01T12:00:00Z",
+          "EventID": 4769,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.admin@viveka.lab",
+            "TargetDomainName": "VIVEKA",
+            "ServiceName": "HTTP/VIVEKA-FTS.viveka.lab",
+            "ServiceSid": "S-1-5-21-0000000001-0000000002-0000000003-1102",
+            "TicketEncryptionType": "0x17",
+            "TicketOptions": "0x40810010",
+            "Status": "0x0",
+            "IpAddress": "::ffff:203.0.113.10",
+            "IpPort": "49200",
+            "TransmittedServices": "-",
+            "ServiceAvailableKeys": "AES-SHA1, RC4"
+          }
+        },
+        {
+          "TimeCreated": "2026-03-01T14:00:00Z",
+          "EventID": 4769,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.admin@viveka.lab",
+            "TargetDomainName": "VIVEKA",
+            "ServiceName": "HTTP/VIVEKA-WEB.viveka.lab",
+            "ServiceSid": "S-1-5-21-0000000001-0000000002-0000000003-1102",
+            "TicketEncryptionType": "0x17",
+            "TicketOptions": "0x40810010",
+            "Status": "0x0",
+            "IpAddress": "::ffff:203.0.113.10",
+            "IpPort": "49200",
+            "TransmittedServices": "-",
+            "ServiceAvailableKeys": "AES-SHA1, RC4"
+          }
+        },
+        {
+          "TimeCreated": "2026-03-01T16:00:00Z",
+          "EventID": 4769,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.admin@viveka.lab",
+            "TargetDomainName": "VIVEKA",
+            "ServiceName": "cifs/VIVEKA-FTS.viveka.lab",
+            "ServiceSid": "S-1-5-21-0000000001-0000000002-0000000003-1102",
+            "TicketEncryptionType": "0x17",
+            "TicketOptions": "0x40810010",
+            "Status": "0x0",
+            "IpAddress": "::ffff:203.0.113.10",
+            "IpPort": "49200",
+            "TransmittedServices": "-",
+            "ServiceAvailableKeys": "AES-SHA1, RC4"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tn_aes_tgt",
+      "label": "benign",
+      "technique": "overpass_the_hash",
+      "summary": "4768 AES256 TGT with preauthentication and AES keys.",
+      "expect_alert_ids": [],
+      "expect_visibility_ids": [],
+      "events": [
+        {
+          "TimeCreated": "2026-03-01T12:00:00Z",
+          "EventID": 4768,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.admin@viveka.lab",
+            "TargetDomainName": "VIVEKA",
+            "ServiceName": "krbtgt",
+            "ServiceSid": "S-1-5-21-0000000001-0000000002-0000000003-502",
+            "TicketEncryptionType": "0x12",
+            "TicketOptions": "0x40810010",
+            "Status": "0x0",
+            "PreAuthType": "2",
+            "IpAddress": "::ffff:203.0.113.10",
+            "IpPort": "49200",
+            "AccountAvailableKeys": "AES-SHA1, RC4",
+            "ResponseTicket": "sha256:example-issued-tgt"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tn_two_wrong_passwords",
+      "label": "benign",
+      "technique": "kerberos_password_guessing",
+      "summary": "Two 4771 Status 0x18 events, under the count threshold.",
+      "expect_alert_ids": [],
+      "expect_visibility_ids": [],
+      "events": [
+        {
+          "TimeCreated": "2026-03-01T12:00:00Z",
+          "EventID": 4771,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.admin@viveka.lab",
+            "TargetDomainName": "VIVEKA",
+            "ServiceName": "krbtgt",
+            "Status": "0x18",
+            "PreAuthType": "2",
+            "IpAddress": "::ffff:192.0.2.20",
+            "IpPort": "49200"
+          }
+        },
+        {
+          "TimeCreated": "2026-03-01T12:01:00Z",
+          "EventID": 4771,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.admin@viveka.lab",
+            "TargetDomainName": "VIVEKA",
+            "ServiceName": "krbtgt",
+            "Status": "0x18",
+            "PreAuthType": "2",
+            "IpAddress": "::ffff:192.0.2.20",
+            "IpPort": "49200"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tn_clock_skew",
+      "label": "benign",
+      "technique": "kerberos_password_guessing",
+      "summary": "Six 4771 events with Status 0x25 (clock skew), not 0x18.",
+      "expect_alert_ids": [],
+      "expect_visibility_ids": [],
+      "events": [
+        {
+          "TimeCreated": "2026-03-01T12:00:00Z",
+          "EventID": 4771,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.admin@viveka.lab",
+            "TargetDomainName": "VIVEKA",
+            "ServiceName": "krbtgt",
+            "Status": "0x25",
+            "PreAuthType": "2",
+            "IpAddress": "::ffff:192.0.2.20",
+            "IpPort": "49200"
+          }
+        },
+        {
+          "TimeCreated": "2026-03-01T12:01:00Z",
+          "EventID": 4771,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.admin@viveka.lab",
+            "TargetDomainName": "VIVEKA",
+            "ServiceName": "krbtgt",
+            "Status": "0x25",
+            "PreAuthType": "2",
+            "IpAddress": "::ffff:192.0.2.20",
+            "IpPort": "49200"
+          }
+        },
+        {
+          "TimeCreated": "2026-03-01T12:02:00Z",
+          "EventID": 4771,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.admin@viveka.lab",
+            "TargetDomainName": "VIVEKA",
+            "ServiceName": "krbtgt",
+            "Status": "0x25",
+            "PreAuthType": "2",
+            "IpAddress": "::ffff:192.0.2.20",
+            "IpPort": "49200"
+          }
+        },
+        {
+          "TimeCreated": "2026-03-01T12:03:00Z",
+          "EventID": 4771,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.admin@viveka.lab",
+            "TargetDomainName": "VIVEKA",
+            "ServiceName": "krbtgt",
+            "Status": "0x25",
+            "PreAuthType": "2",
+            "IpAddress": "::ffff:192.0.2.20",
+            "IpPort": "49200"
+          }
+        },
+        {
+          "TimeCreated": "2026-03-01T12:04:00Z",
+          "EventID": 4771,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.admin@viveka.lab",
+            "TargetDomainName": "VIVEKA",
+            "ServiceName": "krbtgt",
+            "Status": "0x25",
+            "PreAuthType": "2",
+            "IpAddress": "::ffff:192.0.2.20",
+            "IpPort": "49200"
+          }
+        },
+        {
+          "TimeCreated": "2026-03-01T12:05:00Z",
+          "EventID": 4771,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.admin@viveka.lab",
+            "TargetDomainName": "VIVEKA",
+            "ServiceName": "krbtgt",
+            "Status": "0x25",
+            "PreAuthType": "2",
+            "IpAddress": "::ffff:192.0.2.20",
+            "IpPort": "49200"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tn_ntlm_logon",
+      "label": "benign",
+      "technique": "silver_ticket",
+      "summary": "4624 network logon with NTLM and KeyLength 128, and no 4769.",
+      "expect_alert_ids": [],
+      "expect_visibility_ids": [],
+      "events": [
+        {
+          "TimeCreated": "2026-03-01T12:00:00Z",
+          "EventID": 4624,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-CL1.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.ops",
+            "TargetDomainName": "VIVEKA",
+            "LogonType": "3",
+            "AuthenticationPackageName": "NTLM",
+            "KeyLength": "128",
+            "LogonGuid": "{aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee}",
+            "IpAddress": "203.0.113.10",
+            "TransmittedServices": "-"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tn_kerberos_logon_with_tgs",
+      "label": "benign",
+      "technique": "silver_ticket",
+      "summary": "4624 Kerberos logon whose LogonGuid is on a 4769, and the TGT hash matches 4768.",
+      "expect_alert_ids": [],
+      "expect_visibility_ids": [],
+      "events": [
+        {
+          "TimeCreated": "2026-03-01T12:00:00Z",
+          "EventID": 4768,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.admin@viveka.lab",
+            "TargetDomainName": "VIVEKA",
+            "ServiceName": "krbtgt",
+            "ServiceSid": "S-1-5-21-0000000001-0000000002-0000000003-502",
+            "TicketEncryptionType": "0x12",
+            "TicketOptions": "0x40810010",
+            "Status": "0x0",
+            "PreAuthType": "2",
+            "IpAddress": "::ffff:203.0.113.10",
+            "IpPort": "49200",
+            "AccountAvailableKeys": "AES-SHA1, RC4",
+            "ResponseTicket": "sha256:example-issued-tgt"
+          }
+        },
+        {
+          "TimeCreated": "2026-03-01T12:00:00Z",
+          "EventID": 4769,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.admin@viveka.lab",
+            "TargetDomainName": "VIVEKA",
+            "ServiceName": "HTTP/VIVEKA-FTS.viveka.lab",
+            "ServiceSid": "S-1-5-21-0000000001-0000000002-0000000003-1102",
+            "TicketEncryptionType": "0x12",
+            "TicketOptions": "0x40810010",
+            "Status": "0x0",
+            "IpAddress": "::ffff:203.0.113.10",
+            "IpPort": "49200",
+            "TransmittedServices": "-",
+            "RequestTicketHash": "sha256:example-issued-tgt",
+            "LogonGuid": "{aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee}"
+          }
+        },
+        {
+          "TimeCreated": "2026-03-01T12:00:00Z",
+          "EventID": 4624,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-CL1.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.admin",
+            "TargetDomainName": "VIVEKA",
+            "LogonType": "3",
+            "AuthenticationPackageName": "Kerberos",
+            "KeyLength": "0",
+            "LogonGuid": "{aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee}",
+            "IpAddress": "203.0.113.10",
+            "TransmittedServices": "-"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tn_hash_matches",
+      "label": "benign",
+      "technique": "golden_ticket",
+      "summary": "4769 RequestTicketHash equals the 4768 ResponseTicket in the case.",
+      "expect_alert_ids": [],
+      "expect_visibility_ids": [],
+      "events": [
+        {
+          "TimeCreated": "2026-03-01T12:00:00Z",
+          "EventID": 4768,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.admin@viveka.lab",
+            "TargetDomainName": "VIVEKA",
+            "ServiceName": "krbtgt",
+            "ServiceSid": "S-1-5-21-0000000001-0000000002-0000000003-502",
+            "TicketEncryptionType": "0x12",
+            "TicketOptions": "0x40810010",
+            "Status": "0x0",
+            "PreAuthType": "2",
+            "IpAddress": "::ffff:203.0.113.10",
+            "IpPort": "49200",
+            "AccountAvailableKeys": "AES-SHA1, RC4",
+            "ResponseTicket": "sha256:example-issued-tgt"
+          }
+        },
+        {
+          "TimeCreated": "2026-03-01T12:00:00Z",
+          "EventID": 4769,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.admin@viveka.lab",
+            "TargetDomainName": "VIVEKA",
+            "ServiceName": "HTTP/VIVEKA-WEB.viveka.lab",
+            "ServiceSid": "S-1-5-21-0000000001-0000000002-0000000003-1102",
+            "TicketEncryptionType": "0x12",
+            "TicketOptions": "0x40810010",
+            "Status": "0x0",
+            "IpAddress": "::ffff:203.0.113.10",
+            "IpPort": "49200",
+            "TransmittedServices": "-",
+            "RequestTicketHash": "sha256:example-issued-tgt"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tn_telephone",
+      "label": "benign",
+      "technique": "rbcd",
+      "summary": "5136 adds telephoneNumber.",
+      "expect_alert_ids": [],
+      "expect_visibility_ids": [],
+      "events": [
+        {
+          "TimeCreated": "2026-03-01T12:00:00Z",
+          "EventID": 5136,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "ObjectDN": "CN=viveka.admin,CN=Users,DC=viveka,DC=lab",
+            "ObjectClass": "user",
+            "AttributeLDAPDisplayName": "telephoneNumber",
+            "AttributeValue": "555-0100",
+            "OperationType": "%%14674",
+            "SubjectUserName": "viveka.admin",
+            "SubjectDomainName": "VIVEKA"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tn_uac_normal",
+      "label": "benign",
+      "technique": "unconstrained_delegation",
+      "summary": "5136 adds userAccountControl 512, the normal-account sample value.",
+      "expect_alert_ids": [],
+      "expect_visibility_ids": [],
+      "events": [
+        {
+          "TimeCreated": "2026-03-01T12:00:00Z",
+          "EventID": 5136,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "ObjectDN": "CN=viveka.admin,CN=Users,DC=viveka,DC=lab",
+            "ObjectClass": "user",
+            "AttributeLDAPDisplayName": "userAccountControl",
+            "AttributeValue": "512",
+            "OperationType": "%%14674",
+            "SubjectUserName": "viveka.admin",
+            "SubjectDomainName": "VIVEKA"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tn_uac_on_dc",
+      "label": "benign",
+      "technique": "unconstrained_delegation",
+      "summary": "5136 adds the unconstrained bit on an object in OU=Domain Controllers.",
+      "expect_alert_ids": [],
+      "expect_visibility_ids": [],
+      "events": [
+        {
+          "TimeCreated": "2026-03-01T12:00:00Z",
+          "EventID": 5136,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "ObjectDN": "CN=VIVEKA-DC,OU=Domain Controllers,DC=viveka,DC=lab",
+            "ObjectClass": "user",
+            "AttributeLDAPDisplayName": "userAccountControl",
+            "AttributeValue": "524800",
+            "OperationType": "%%14674",
+            "SubjectUserName": "viveka.admin",
+            "SubjectDomainName": "VIVEKA"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tn_sysmon_notes",
+      "label": "benign",
+      "technique": "ccache_files",
+      "summary": "Sysmon Event ID 11 creates notes.txt.",
+      "expect_alert_ids": [],
+      "expect_visibility_ids": [],
+      "events": [
+        {
+          "TimeCreated": "2026-03-01T12:00:00Z",
+          "EventID": 11,
+          "Channel": "Microsoft-Windows-Sysmon/Operational",
+          "Provider": "Microsoft-Windows-Sysmon",
+          "Computer": "VIVEKA-CL1.viveka.lab",
+          "EventData": {
+            "TargetFilename": "C:\\Users\\Public\\notes.txt",
+            "Image": "C:\\Windows\\System32\\example.exe"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tn_sysmon_krb5_conf",
+      "label": "benign",
+      "technique": "ccache_files",
+      "summary": "Sysmon Event ID 11 creates krb5.conf, which is not a ccache file name.",
+      "expect_alert_ids": [],
+      "expect_visibility_ids": [],
+      "events": [
+        {
+          "TimeCreated": "2026-03-01T12:00:00Z",
+          "EventID": 11,
+          "Channel": "Microsoft-Windows-Sysmon/Operational",
+          "Provider": "Microsoft-Windows-Sysmon",
+          "Computer": "VIVEKA-CL1.viveka.lab",
+          "EventData": {
+            "TargetFilename": "C:\\Users\\Public\\krb5.conf",
+            "Image": "C:\\Windows\\System32\\example.exe"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tn_u2u_to_service",
+      "label": "benign",
+      "technique": "sapphire_ticket",
+      "summary": "ENC-TKT-IN-SKEY is set, but the service is HTTP/VIVEKA-WEB.viveka.lab rather than the caller.",
+      "expect_alert_ids": [],
+      "expect_visibility_ids": [],
+      "events": [
+        {
+          "TimeCreated": "2026-03-01T12:00:00Z",
+          "EventID": 4768,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.admin@viveka.lab",
+            "TargetDomainName": "VIVEKA",
+            "ServiceName": "krbtgt",
+            "ServiceSid": "S-1-5-21-0000000001-0000000002-0000000003-502",
+            "TicketEncryptionType": "0x12",
+            "TicketOptions": "0x40810010",
+            "Status": "0x0",
+            "PreAuthType": "2",
+            "IpAddress": "::ffff:203.0.113.10",
+            "IpPort": "49200",
+            "AccountAvailableKeys": "AES-SHA1, RC4",
+            "ResponseTicket": "sha256:example-issued-tgt"
+          }
+        },
+        {
+          "TimeCreated": "2026-03-01T12:00:00Z",
+          "EventID": 4769,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.admin@viveka.lab",
+            "TargetDomainName": "VIVEKA",
+            "ServiceName": "HTTP/VIVEKA-WEB.viveka.lab",
+            "ServiceSid": "S-1-5-21-0000000001-0000000002-0000000003-1102",
+            "TicketEncryptionType": "0x12",
+            "TicketOptions": "0x40810018",
+            "Status": "0x0",
+            "IpAddress": "::ffff:203.0.113.10",
+            "IpPort": "49200",
+            "TransmittedServices": "-",
+            "RequestTicketHash": "sha256:example-issued-tgt"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tn_rc4_tgt_without_aes",
+      "label": "benign",
+      "technique": "overpass_the_hash",
+      "summary": "4768 RC4 TGT whose AccountAvailableKeys list only RC4.",
+      "expect_alert_ids": [],
+      "expect_visibility_ids": [],
+      "events": [
+        {
+          "TimeCreated": "2026-03-01T12:00:00Z",
+          "EventID": 4768,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.admin@viveka.lab",
+            "TargetDomainName": "VIVEKA",
+            "ServiceName": "krbtgt",
+            "ServiceSid": "S-1-5-21-0000000001-0000000002-0000000003-502",
+            "TicketEncryptionType": "0x17",
+            "TicketOptions": "0x40810010",
+            "Status": "0x0",
+            "PreAuthType": "2",
+            "IpAddress": "::ffff:203.0.113.10",
+            "IpPort": "49200",
+            "AccountAvailableKeys": "RC4"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tn_computer_rc4_tgt",
+      "label": "benign",
+      "technique": "overpass_the_hash",
+      "summary": "Computer account 4768 uses RC4 while AES keys exist.",
+      "expect_alert_ids": [],
+      "expect_visibility_ids": [],
+      "events": [
+        {
+          "TimeCreated": "2026-03-01T12:00:00Z",
+          "EventID": 4768,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "TargetUserName": "VIVEKA-CL1$@viveka.lab",
+            "TargetDomainName": "VIVEKA",
+            "ServiceName": "krbtgt",
+            "ServiceSid": "S-1-5-21-0000000001-0000000002-0000000003-502",
+            "TicketEncryptionType": "0x17",
+            "TicketOptions": "0x40810010",
+            "Status": "0x0",
+            "PreAuthType": "2",
+            "IpAddress": "::ffff:203.0.113.10",
+            "IpPort": "49200",
+            "AccountAvailableKeys": "AES-SHA1, RC4"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tn_three_aes_spns",
+      "label": "benign",
+      "technique": "kerberoasting",
+      "summary": "Three AES256 service tickets for AES-capable services inside the window.",
+      "expect_alert_ids": [],
+      "expect_visibility_ids": [],
+      "events": [
+        {
+          "TimeCreated": "2026-03-01T12:00:00Z",
+          "EventID": 4769,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.admin@viveka.lab",
+            "TargetDomainName": "VIVEKA",
+            "ServiceName": "HTTP/VIVEKA-FTS.viveka.lab",
+            "ServiceSid": "S-1-5-21-0000000001-0000000002-0000000003-1102",
+            "TicketEncryptionType": "0x12",
+            "TicketOptions": "0x40810010",
+            "Status": "0x0",
+            "IpAddress": "::ffff:203.0.113.10",
+            "IpPort": "49200",
+            "TransmittedServices": "-",
+            "ServiceAvailableKeys": "AES-SHA1, RC4"
+          }
+        },
+        {
+          "TimeCreated": "2026-03-01T12:01:00Z",
+          "EventID": 4769,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.admin@viveka.lab",
+            "TargetDomainName": "VIVEKA",
+            "ServiceName": "HTTP/VIVEKA-WEB.viveka.lab",
+            "ServiceSid": "S-1-5-21-0000000001-0000000002-0000000003-1102",
+            "TicketEncryptionType": "0x12",
+            "TicketOptions": "0x40810010",
+            "Status": "0x0",
+            "IpAddress": "::ffff:203.0.113.10",
+            "IpPort": "49200",
+            "TransmittedServices": "-",
+            "ServiceAvailableKeys": "AES-SHA1, RC4"
+          }
+        },
+        {
+          "TimeCreated": "2026-03-01T12:02:00Z",
+          "EventID": 4769,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.admin@viveka.lab",
+            "TargetDomainName": "VIVEKA",
+            "ServiceName": "cifs/VIVEKA-FTS.viveka.lab",
+            "ServiceSid": "S-1-5-21-0000000001-0000000002-0000000003-1102",
+            "TicketEncryptionType": "0x12",
+            "TicketOptions": "0x40810010",
+            "Status": "0x0",
+            "IpAddress": "::ffff:203.0.113.10",
+            "IpPort": "49200",
+            "TransmittedServices": "-",
+            "ServiceAvailableKeys": "AES-SHA1, RC4"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tn_spray_three_users",
+      "label": "benign",
+      "technique": "kerberos_password_spraying",
+      "summary": "Three accounts fail 4771 Status 0x18 from one address, under the distinct-account threshold.",
+      "expect_alert_ids": [],
+      "expect_visibility_ids": [],
+      "events": [
+        {
+          "TimeCreated": "2026-03-01T12:00:00Z",
+          "EventID": 4771,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.admin@viveka.lab",
+            "TargetDomainName": "VIVEKA",
+            "ServiceName": "krbtgt",
+            "Status": "0x18",
+            "PreAuthType": "2",
+            "IpAddress": "::ffff:198.51.100.30",
+            "IpPort": "49200"
+          }
+        },
+        {
+          "TimeCreated": "2026-03-01T12:01:00Z",
+          "EventID": 4771,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.ops@viveka.lab",
+            "TargetDomainName": "VIVEKA",
+            "ServiceName": "krbtgt",
+            "Status": "0x18",
+            "PreAuthType": "2",
+            "IpAddress": "::ffff:198.51.100.30",
+            "IpPort": "49200"
+          }
+        },
+        {
+          "TimeCreated": "2026-03-01T12:02:00Z",
+          "EventID": 4771,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.audit@viveka.lab",
+            "TargetDomainName": "VIVEKA",
+            "ServiceName": "krbtgt",
+            "Status": "0x18",
+            "PreAuthType": "2",
+            "IpAddress": "::ffff:198.51.100.30",
+            "IpPort": "49200"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tn_revoked",
+      "label": "benign",
+      "technique": "kerberos_password_guessing",
+      "summary": "Six 4771 events with Status 0x12 (client revoked), not 0x18.",
+      "expect_alert_ids": [],
+      "expect_visibility_ids": [],
+      "events": [
+        {
+          "TimeCreated": "2026-03-01T12:00:00Z",
+          "EventID": 4771,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.admin@viveka.lab",
+            "TargetDomainName": "VIVEKA",
+            "ServiceName": "krbtgt",
+            "Status": "0x12",
+            "PreAuthType": "2",
+            "IpAddress": "::ffff:192.0.2.20",
+            "IpPort": "49200"
+          }
+        },
+        {
+          "TimeCreated": "2026-03-01T12:01:00Z",
+          "EventID": 4771,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.admin@viveka.lab",
+            "TargetDomainName": "VIVEKA",
+            "ServiceName": "krbtgt",
+            "Status": "0x12",
+            "PreAuthType": "2",
+            "IpAddress": "::ffff:192.0.2.20",
+            "IpPort": "49200"
+          }
+        },
+        {
+          "TimeCreated": "2026-03-01T12:02:00Z",
+          "EventID": 4771,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.admin@viveka.lab",
+            "TargetDomainName": "VIVEKA",
+            "ServiceName": "krbtgt",
+            "Status": "0x12",
+            "PreAuthType": "2",
+            "IpAddress": "::ffff:192.0.2.20",
+            "IpPort": "49200"
+          }
+        },
+        {
+          "TimeCreated": "2026-03-01T12:03:00Z",
+          "EventID": 4771,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.admin@viveka.lab",
+            "TargetDomainName": "VIVEKA",
+            "ServiceName": "krbtgt",
+            "Status": "0x12",
+            "PreAuthType": "2",
+            "IpAddress": "::ffff:192.0.2.20",
+            "IpPort": "49200"
+          }
+        },
+        {
+          "TimeCreated": "2026-03-01T12:04:00Z",
+          "EventID": 4771,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.admin@viveka.lab",
+            "TargetDomainName": "VIVEKA",
+            "ServiceName": "krbtgt",
+            "Status": "0x12",
+            "PreAuthType": "2",
+            "IpAddress": "::ffff:192.0.2.20",
+            "IpPort": "49200"
+          }
+        },
+        {
+          "TimeCreated": "2026-03-01T12:05:00Z",
+          "EventID": 4771,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.admin@viveka.lab",
+            "TargetDomainName": "VIVEKA",
+            "ServiceName": "krbtgt",
+            "Status": "0x12",
+            "PreAuthType": "2",
+            "IpAddress": "::ffff:192.0.2.20",
+            "IpPort": "49200"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tn_forwarded_ticket",
+      "label": "benign",
+      "technique": "unconstrained_delegation",
+      "summary": "4769 carries the Forwarded flag. The TGT hash matches and a 4624 carries the same LogonGuid.",
+      "expect_alert_ids": [],
+      "expect_visibility_ids": [
+        "forwarded_ticket_visibility"
+      ],
+      "events": [
+        {
+          "TimeCreated": "2026-03-01T12:00:00Z",
+          "EventID": 4768,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.admin@viveka.lab",
+            "TargetDomainName": "VIVEKA",
+            "ServiceName": "krbtgt",
+            "ServiceSid": "S-1-5-21-0000000001-0000000002-0000000003-502",
+            "TicketEncryptionType": "0x12",
+            "TicketOptions": "0x40810010",
+            "Status": "0x0",
+            "PreAuthType": "2",
+            "IpAddress": "::ffff:203.0.113.10",
+            "IpPort": "49200",
+            "AccountAvailableKeys": "AES-SHA1, RC4",
+            "ResponseTicket": "sha256:example-issued-tgt"
+          }
+        },
+        {
+          "TimeCreated": "2026-03-01T12:00:00Z",
+          "EventID": 4769,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.admin@viveka.lab",
+            "TargetDomainName": "VIVEKA",
+            "ServiceName": "HTTP/VIVEKA-FTS.viveka.lab",
+            "ServiceSid": "S-1-5-21-0000000001-0000000002-0000000003-1102",
+            "TicketEncryptionType": "0x12",
+            "TicketOptions": "0x60810010",
+            "Status": "0x0",
+            "IpAddress": "::ffff:203.0.113.10",
+            "IpPort": "49200",
+            "TransmittedServices": "-",
+            "RequestTicketHash": "sha256:example-issued-tgt",
+            "LogonGuid": "{bbbbbbbb-bbbb-cccc-dddd-eeeeeeeeeeee}"
+          }
+        },
+        {
+          "TimeCreated": "2026-03-01T12:00:00Z",
+          "EventID": 4624,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-CL1.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.admin",
+            "TargetDomainName": "VIVEKA",
+            "LogonType": "3",
+            "AuthenticationPackageName": "Kerberos",
+            "KeyLength": "0",
+            "LogonGuid": "{bbbbbbbb-bbbb-cccc-dddd-eeeeeeeeeeee}",
+            "IpAddress": "203.0.113.10",
+            "TransmittedServices": "-"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tn_transited",
+      "label": "benign",
+      "technique": "s4u",
+      "summary": "4769 and 4624 record transited services. Visibility only.",
+      "expect_alert_ids": [],
+      "expect_visibility_ids": [
+        "constrained_transited_services",
+        "s4u_logon_transited"
+      ],
+      "events": [
+        {
+          "TimeCreated": "2026-03-01T12:00:00Z",
+          "EventID": 4768,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.admin@viveka.lab",
+            "TargetDomainName": "VIVEKA",
+            "ServiceName": "krbtgt",
+            "ServiceSid": "S-1-5-21-0000000001-0000000002-0000000003-502",
+            "TicketEncryptionType": "0x12",
+            "TicketOptions": "0x40810010",
+            "Status": "0x0",
+            "PreAuthType": "2",
+            "IpAddress": "::ffff:203.0.113.10",
+            "IpPort": "49200",
+            "AccountAvailableKeys": "AES-SHA1, RC4",
+            "ResponseTicket": "sha256:example-issued-tgt"
+          }
+        },
+        {
+          "TimeCreated": "2026-03-01T12:00:00Z",
+          "EventID": 4769,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.admin@viveka.lab",
+            "TargetDomainName": "VIVEKA",
+            "ServiceName": "HTTP/VIVEKA-FTS.viveka.lab",
+            "ServiceSid": "S-1-5-21-0000000001-0000000002-0000000003-1102",
+            "TicketEncryptionType": "0x12",
+            "TicketOptions": "0x40810010",
+            "Status": "0x0",
+            "IpAddress": "::ffff:203.0.113.10",
+            "IpPort": "49200",
+            "TransmittedServices": "HTTP/VIVEKA-WEB.viveka.lab",
+            "RequestTicketHash": "sha256:example-issued-tgt",
+            "LogonGuid": "{aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee}"
+          }
+        },
+        {
+          "TimeCreated": "2026-03-01T12:00:00Z",
+          "EventID": 4624,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-CL1.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.admin",
+            "TargetDomainName": "VIVEKA",
+            "LogonType": "3",
+            "AuthenticationPackageName": "Kerberos",
+            "KeyLength": "0",
+            "LogonGuid": "{aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee}",
+            "IpAddress": "203.0.113.10",
+            "TransmittedServices": "HTTP/VIVEKA-WEB.viveka.lab"
+          }
+        }
+      ]
+    },
+    {
+      "id": "fp_authorized_asrep",
+      "label": "benign",
+      "technique": "asrep_roasting",
+      "summary": "Same 4768 PreAuthType 0 shape as the positive. An authorized legacy account is indistinguishable.",
+      "expect_alert_ids": [
+        "asrep_preauth_not_used"
+      ],
+      "expect_visibility_ids": [],
+      "events": [
+        {
+          "TimeCreated": "2026-03-01T12:00:00Z",
+          "EventID": 4768,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.lab@viveka.lab",
+            "TargetDomainName": "VIVEKA",
+            "ServiceName": "krbtgt",
+            "ServiceSid": "S-1-5-21-0000000001-0000000002-0000000003-502",
+            "TicketEncryptionType": "0x12",
+            "TicketOptions": "0x40810010",
+            "Status": "0x0",
+            "PreAuthType": "0",
+            "IpAddress": "::ffff:203.0.113.10",
+            "IpPort": "49200"
+          }
+        }
+      ]
+    },
+    {
+      "id": "fp_authorized_rbcd",
+      "label": "benign",
+      "technique": "rbcd",
+      "summary": "Same 5136 attribute write as the positive. An authorized change is the same event.",
+      "expect_alert_ids": [
+        "rbcd_acl_write"
+      ],
+      "expect_visibility_ids": [],
+      "events": [
+        {
+          "TimeCreated": "2026-03-01T12:00:00Z",
+          "EventID": 5136,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "ObjectDN": "CN=viveka.admin,CN=Users,DC=viveka,DC=lab",
+            "ObjectClass": "user",
+            "AttributeLDAPDisplayName": "msDS-AllowedToActOnBehalfOfOtherIdentity",
+            "AttributeValue": "O:DAG:DAD:(A;;CCDCLCSWRPWPDTLOCRSDRCWDWO;;;S-1-5-21-0000000001-0000000002-0000000003-1108)",
+            "OperationType": "%%14674",
+            "SubjectUserName": "viveka.admin",
+            "SubjectDomainName": "VIVEKA"
+          }
+        }
+      ]
+    },
+    {
+      "id": "fp_authorized_constrained",
+      "label": "benign",
+      "technique": "constrained_delegation",
+      "summary": "Same msDS-AllowedToDelegateTo write as the positive.",
+      "expect_alert_ids": [
+        "constrained_delegation_spn_write"
+      ],
+      "expect_visibility_ids": [],
+      "events": [
+        {
+          "TimeCreated": "2026-03-01T12:00:00Z",
+          "EventID": 5136,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "ObjectDN": "CN=viveka.admin,CN=Users,DC=viveka,DC=lab",
+            "ObjectClass": "user",
+            "AttributeLDAPDisplayName": "msDS-AllowedToDelegateTo",
+            "AttributeValue": "cifs/VIVEKA-FTS.viveka.lab",
+            "OperationType": "%%14674",
+            "SubjectUserName": "viveka.admin",
+            "SubjectDomainName": "VIVEKA"
+          }
+        }
+      ]
+    },
+    {
+      "id": "fp_collection_gap_tgt",
+      "label": "benign",
+      "technique": "golden_ticket",
+      "summary": "4769 has a request-ticket hash and the case has no 4768. Collection gap, not a forged ticket.",
+      "expect_alert_ids": [
+        "tgt_not_issued_in_case"
+      ],
+      "expect_visibility_ids": [],
+      "events": [
+        {
+          "TimeCreated": "2026-03-01T12:00:00Z",
+          "EventID": 4769,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.admin@viveka.lab",
+            "TargetDomainName": "VIVEKA",
+            "ServiceName": "HTTP/VIVEKA-FTS.viveka.lab",
+            "ServiceSid": "S-1-5-21-0000000001-0000000002-0000000003-1102",
+            "TicketEncryptionType": "0x12",
+            "TicketOptions": "0x40810010",
+            "Status": "0x0",
+            "IpAddress": "::ffff:203.0.113.10",
+            "IpPort": "49200",
+            "TransmittedServices": "-",
+            "RequestTicketHash": "sha256:example-issued-tgt"
+          }
+        }
+      ]
+    },
+    {
+      "id": "fp_collection_gap_logon",
+      "label": "benign",
+      "technique": "silver_ticket",
+      "summary": "4624 Kerberos network logon and the case has no 4769. Collection gap, not a silver ticket.",
+      "expect_alert_ids": [
+        "silver_without_service_ticket"
+      ],
+      "expect_visibility_ids": [],
+      "events": [
+        {
+          "TimeCreated": "2026-03-01T12:00:00Z",
+          "EventID": 4624,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-CL1.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.admin",
+            "TargetDomainName": "VIVEKA",
+            "LogonType": "3",
+            "AuthenticationPackageName": "Kerberos",
+            "KeyLength": "0",
+            "LogonGuid": "{aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee}",
+            "IpAddress": "203.0.113.10",
+            "TransmittedServices": "-"
+          }
+        }
+      ]
+    },
+    {
+      "id": "fp_authorized_protocol_transition",
+      "label": "benign",
+      "technique": "s4u",
+      "summary": "Same protocol-transition userAccountControl write as the positive.",
+      "expect_alert_ids": [
+        "protocol_transition_flag"
+      ],
+      "expect_visibility_ids": [],
+      "events": [
+        {
+          "TimeCreated": "2026-03-01T12:00:00Z",
+          "EventID": 5136,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "ObjectDN": "CN=viveka.admin,CN=Users,DC=viveka,DC=lab",
+            "ObjectClass": "user",
+            "AttributeLDAPDisplayName": "userAccountControl",
+            "AttributeValue": "16777728",
+            "OperationType": "%%14674",
+            "SubjectUserName": "viveka.admin",
+            "SubjectDomainName": "VIVEKA"
+          }
+        }
+      ]
+    },
+    {
+      "id": "fp_authorized_no_preauth_flag",
+      "label": "benign",
+      "technique": "asrep_roasting",
+      "summary": "Same DONT_REQUIRE_PREAUTH userAccountControl write as the positive.",
+      "expect_alert_ids": [
+        "asrep_preauth_flag_added"
+      ],
+      "expect_visibility_ids": [],
+      "events": [
+        {
+          "TimeCreated": "2026-03-01T12:00:00Z",
+          "EventID": 5136,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "ObjectDN": "CN=viveka.admin,CN=Users,DC=viveka,DC=lab",
+            "ObjectClass": "user",
+            "AttributeLDAPDisplayName": "userAccountControl",
+            "AttributeValue": "4194816",
+            "OperationType": "%%14674",
+            "SubjectUserName": "viveka.admin",
+            "SubjectDomainName": "VIVEKA"
+          }
+        }
+      ]
+    },
+    {
+      "id": "blind_aes_kerberoast",
+      "label": "blind_spot",
+      "technique": "kerberoasting",
+      "summary": "Three AES service tickets. The alert requires RC4 or RC4-HMAC-EXP.",
+      "expect_alert_ids": [],
+      "expect_visibility_ids": [],
+      "events": [
+        {
+          "TimeCreated": "2026-03-01T12:00:00Z",
+          "EventID": 4769,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.admin@viveka.lab",
+            "TargetDomainName": "VIVEKA",
+            "ServiceName": "HTTP/VIVEKA-CA.viveka.lab",
+            "ServiceSid": "S-1-5-21-0000000001-0000000002-0000000003-1102",
+            "TicketEncryptionType": "0x12",
+            "TicketOptions": "0x40810010",
+            "Status": "0x0",
+            "IpAddress": "::ffff:203.0.113.11",
+            "IpPort": "49200",
+            "TransmittedServices": "-",
+            "ServiceAvailableKeys": "AES-SHA1, RC4"
+          }
+        },
+        {
+          "TimeCreated": "2026-03-01T12:01:00Z",
+          "EventID": 4769,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.admin@viveka.lab",
+            "TargetDomainName": "VIVEKA",
+            "ServiceName": "cifs/VIVEKA-CL2.viveka.lab",
+            "ServiceSid": "S-1-5-21-0000000001-0000000002-0000000003-1102",
+            "TicketEncryptionType": "0x12",
+            "TicketOptions": "0x40810010",
+            "Status": "0x0",
+            "IpAddress": "::ffff:203.0.113.11",
+            "IpPort": "49200",
+            "TransmittedServices": "-",
+            "ServiceAvailableKeys": "AES-SHA1, RC4"
+          }
+        },
+        {
+          "TimeCreated": "2026-03-01T12:02:00Z",
+          "EventID": 4769,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.admin@viveka.lab",
+            "TargetDomainName": "VIVEKA",
+            "ServiceName": "MSSQLSvc/VIVEKA-SQL.viveka.lab:1433",
+            "ServiceSid": "S-1-5-21-0000000001-0000000002-0000000003-1102",
+            "TicketEncryptionType": "0x12",
+            "TicketOptions": "0x40810010",
+            "Status": "0x0",
+            "IpAddress": "::ffff:203.0.113.11",
+            "IpPort": "49200",
+            "TransmittedServices": "-",
+            "ServiceAvailableKeys": "AES-SHA1, RC4"
+          }
+        }
+      ]
+    },
+    {
+      "id": "blind_single_rc4",
+      "label": "blind_spot",
+      "technique": "kerberoasting",
+      "summary": "One RC4 service ticket for an AES-capable service. Under the distinct-service threshold.",
+      "expect_alert_ids": [],
+      "expect_visibility_ids": [],
+      "events": [
+        {
+          "TimeCreated": "2026-03-01T12:00:00Z",
+          "EventID": 4769,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.admin@viveka.lab",
+            "TargetDomainName": "VIVEKA",
+            "ServiceName": "HTTP/VIVEKA-FTS.viveka.lab",
+            "ServiceSid": "S-1-5-21-0000000001-0000000002-0000000003-1102",
+            "TicketEncryptionType": "0x17",
+            "TicketOptions": "0x40810010",
+            "Status": "0x0",
+            "IpAddress": "::ffff:203.0.113.10",
+            "IpPort": "49200",
+            "TransmittedServices": "-",
+            "ServiceAvailableKeys": "AES-SHA1, RC4"
+          }
+        }
+      ]
+    },
+    {
+      "id": "blind_rc4_no_key_field",
+      "label": "blind_spot",
+      "technique": "kerberoasting",
+      "summary": "Three RC4 service tickets with no ServiceAvailableKeys field (version-0 shape).",
+      "expect_alert_ids": [],
+      "expect_visibility_ids": [],
+      "events": [
+        {
+          "TimeCreated": "2026-03-01T12:00:00Z",
+          "EventID": 4769,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.admin@viveka.lab",
+            "TargetDomainName": "VIVEKA",
+            "ServiceName": "HTTP/VIVEKA-FTS.viveka.lab",
+            "ServiceSid": "S-1-5-21-0000000001-0000000002-0000000003-1102",
+            "TicketEncryptionType": "0x17",
+            "TicketOptions": "0x40810010",
+            "Status": "0x0",
+            "IpAddress": "::ffff:203.0.113.10",
+            "IpPort": "49200",
+            "TransmittedServices": "-"
+          }
+        },
+        {
+          "TimeCreated": "2026-03-01T12:01:00Z",
+          "EventID": 4769,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.admin@viveka.lab",
+            "TargetDomainName": "VIVEKA",
+            "ServiceName": "HTTP/VIVEKA-WEB.viveka.lab",
+            "ServiceSid": "S-1-5-21-0000000001-0000000002-0000000003-1102",
+            "TicketEncryptionType": "0x17",
+            "TicketOptions": "0x40810010",
+            "Status": "0x0",
+            "IpAddress": "::ffff:203.0.113.10",
+            "IpPort": "49200",
+            "TransmittedServices": "-"
+          }
+        },
+        {
+          "TimeCreated": "2026-03-01T12:02:00Z",
+          "EventID": 4769,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.admin@viveka.lab",
+            "TargetDomainName": "VIVEKA",
+            "ServiceName": "cifs/VIVEKA-FTS.viveka.lab",
+            "ServiceSid": "S-1-5-21-0000000001-0000000002-0000000003-1102",
+            "TicketEncryptionType": "0x17",
+            "TicketOptions": "0x40810010",
+            "Status": "0x0",
+            "IpAddress": "::ffff:203.0.113.10",
+            "IpPort": "49200",
+            "TransmittedServices": "-"
+          }
+        }
+      ]
+    },
+    {
+      "id": "blind_golden_no_hash",
+      "label": "blind_spot",
+      "technique": "golden_ticket",
+      "summary": "4769 success with no RequestTicketHash field.",
+      "expect_alert_ids": [],
+      "expect_visibility_ids": [],
+      "events": [
+        {
+          "TimeCreated": "2026-03-01T12:00:00Z",
+          "EventID": 4769,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.admin@viveka.lab",
+            "TargetDomainName": "VIVEKA",
+            "ServiceName": "HTTP/VIVEKA-FTS.viveka.lab",
+            "ServiceSid": "S-1-5-21-0000000001-0000000002-0000000003-1102",
+            "TicketEncryptionType": "0x12",
+            "TicketOptions": "0x40810010",
+            "Status": "0x0",
+            "IpAddress": "::ffff:203.0.113.10",
+            "IpPort": "49200",
+            "TransmittedServices": "-"
+          }
+        }
+      ]
+    },
+    {
+      "id": "blind_overpass_no_key_field",
+      "label": "blind_spot",
+      "technique": "overpass_the_hash",
+      "summary": "4768 RC4 TGT with preauthentication and no AccountAvailableKeys field.",
+      "expect_alert_ids": [],
+      "expect_visibility_ids": [],
+      "events": [
+        {
+          "TimeCreated": "2026-03-01T12:00:00Z",
+          "EventID": 4768,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.admin@viveka.lab",
+            "TargetDomainName": "VIVEKA",
+            "ServiceName": "krbtgt",
+            "ServiceSid": "S-1-5-21-0000000001-0000000002-0000000003-502",
+            "TicketEncryptionType": "0x17",
+            "TicketOptions": "0x40810010",
+            "Status": "0x0",
+            "PreAuthType": "2",
+            "IpAddress": "::ffff:203.0.113.10",
+            "IpPort": "49200"
+          }
+        }
+      ]
+    },
+    {
+      "id": "blind_silver_zero_guid",
+      "label": "blind_spot",
+      "technique": "silver_ticket",
+      "summary": "4624 Kerberos network logon whose LogonGuid is all zeros.",
+      "expect_alert_ids": [],
+      "expect_visibility_ids": [],
+      "events": [
+        {
+          "TimeCreated": "2026-03-01T12:00:00Z",
+          "EventID": 4624,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-CL1.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.ops",
+            "TargetDomainName": "VIVEKA",
+            "LogonType": "3",
+            "AuthenticationPackageName": "Kerberos",
+            "KeyLength": "0",
+            "LogonGuid": "{00000000-0000-0000-0000-000000000000}",
+            "IpAddress": "203.0.113.10",
+            "TransmittedServices": "-"
+          }
+        }
+      ]
+    },
+    {
+      "id": "blind_pass_the_ticket_address",
+      "label": "blind_spot",
+      "technique": "pass_the_ticket",
+      "summary": "The same TGT hash is issued to one address and presented from another. Optional analytic only.",
+      "expect_alert_ids": [],
+      "expect_visibility_ids": [],
+      "events": [
+        {
+          "TimeCreated": "2026-03-01T12:00:00Z",
+          "EventID": 4768,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.admin@viveka.lab",
+            "TargetDomainName": "VIVEKA",
+            "ServiceName": "krbtgt",
+            "ServiceSid": "S-1-5-21-0000000001-0000000002-0000000003-502",
+            "TicketEncryptionType": "0x12",
+            "TicketOptions": "0x40810010",
+            "Status": "0x0",
+            "PreAuthType": "2",
+            "IpAddress": "::ffff:203.0.113.10",
+            "IpPort": "49200",
+            "AccountAvailableKeys": "AES-SHA1, RC4",
+            "ResponseTicket": "sha256:example-issued-tgt"
+          }
+        },
+        {
+          "TimeCreated": "2026-03-01T12:00:00Z",
+          "EventID": 4769,
+          "Channel": "Security",
+          "Provider": "Microsoft-Windows-Security-Auditing",
+          "Computer": "VIVEKA-DC.viveka.lab",
+          "EventData": {
+            "TargetUserName": "viveka.admin@viveka.lab",
+            "TargetDomainName": "VIVEKA",
+            "ServiceName": "cifs/VIVEKA-FTS.viveka.lab",
+            "ServiceSid": "S-1-5-21-0000000001-0000000002-0000000003-1102",
+            "TicketEncryptionType": "0x12",
+            "TicketOptions": "0x40810010",
+            "Status": "0x0",
+            "IpAddress": "::ffff:203.0.113.11",
+            "IpPort": "49200",
+            "TransmittedServices": "-",
+            "RequestTicketHash": "sha256:example-issued-tgt"
+          }
+        }
+      ]
+    }
+  ]
+}

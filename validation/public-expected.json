@@ -1,0 +1,139 @@
+{
+  "accessed": "2026-12-15",
+  "sources": [
+    {
+      "alerts": [],
+      "commit": "4ceed2f4706daf601c212a8f91c113dd85349a2c",
+      "event_count": 12,
+      "id": "evtx-attack-samples-password-spray",
+      "labelled_behaviour": "Kerberos password-spray capture (filename says 4771).",
+      "optional": [],
+      "project": "EVTX-ATTACK-SAMPLES",
+      "relevant_event_ids": {
+        "4768": 9,
+        "4771": 2
+      },
+      "sha256": "4a0a1c7132e216dbc704c806e9429df9ae3ac00485d5238e50c776e3099ae11d",
+      "visibility": []
+    },
+    {
+      "alerts": [],
+      "commit": "4ceed2f4706daf601c212a8f91c113dd85349a2c",
+      "event_count": 3,
+      "id": "evtx-attack-samples-dcsync",
+      "labelled_behaviour": "Directory replication (DCSync) 4662 capture.",
+      "optional": [],
+      "project": "EVTX-ATTACK-SAMPLES",
+      "relevant_event_ids": {
+        "4662": 3
+      },
+      "sha256": "679b2ff27af6c932c07bf3e81391e455fae98e69bf3aff0f524e31aadc418131",
+      "visibility": []
+    },
+    {
+      "alerts": [],
+      "commit": "4ceed2f4706daf601c212a8f91c113dd85349a2c",
+      "event_count": 55,
+      "id": "evtx-attack-samples-spn-add",
+      "labelled_behaviour": "Account-change capture associated with SPN preparation.",
+      "optional": [],
+      "project": "EVTX-ATTACK-SAMPLES",
+      "relevant_event_ids": {
+        "4662": 14,
+        "5136": 22
+      },
+      "sha256": "f09f993909deb7acdae4c4f6f48e5a8447487e89437873fd8e653436a3dce36c",
+      "visibility": []
+    },
+    {
+      "alerts": [],
+      "commit": "4ceed2f4706daf601c212a8f91c113dd85349a2c",
+      "event_count": 28,
+      "id": "evtx-attack-samples-dcsync-acl",
+      "labelled_behaviour": "Replication-right ACL change.",
+      "optional": [],
+      "project": "EVTX-ATTACK-SAMPLES",
+      "relevant_event_ids": {
+        "4662": 9,
+        "5136": 18
+      },
+      "sha256": "3acc52d1c27a22db5cf7def3c317caf1c2f44b9db837e676815f9fa233e5a314",
+      "visibility": []
+    },
+    {
+      "alerts": [
+        "silver_without_service_ticket"
+      ],
+      "commit": "d9d40ef123d2c87d5d3df28c96bcab4f0faccc87",
+      "event_count": 25993,
+      "id": "otrf-purplesharp-playbook-i",
+      "labelled_behaviour": "Host export for a playbook labelled password spray, Kerberoasting, share discovery, and remote management.",
+      "optional": [],
+      "project": "OTRF Security-Datasets",
+      "relevant_event_ids": {
+        "11": 629,
+        "4624": 49,
+        "4625": 7,
+        "4769": 17
+      },
+      "sha256": "d86d22f0c02ab851564bb5e0c90c220e9df0319f5948bfc90dfa605b4511d4f0",
+      "visibility": [
+        "forwarded_ticket_visibility"
+      ]
+    },
+    {
+      "alerts": [
+        "silver_without_service_ticket"
+      ],
+      "commit": "d9d40ef123d2c87d5d3df28c96bcab4f0faccc87",
+      "event_count": 8465,
+      "id": "otrf-empire-dcsync",
+      "labelled_behaviour": "Host export labelled directory replication (DCSync).",
+      "optional": [],
+      "project": "OTRF Security-Datasets",
+      "relevant_event_ids": {
+        "11": 5,
+        "4624": 8,
+        "4662": 3,
+        "4769": 1
+      },
+      "sha256": "fe1fcc96c0ff0cbae8fd4ffaadf85f51e28475441774f6fda3d963d4e2962800",
+      "visibility": []
+    },
+    {
+      "alerts": [
+        "silver_without_service_ticket"
+      ],
+      "commit": "d9d40ef123d2c87d5d3df28c96bcab4f0faccc87",
+      "event_count": 10271,
+      "id": "otrf-empire-over-pass-the-hash",
+      "labelled_behaviour": "Host export labelled overpass-the-hash.",
+      "optional": [],
+      "project": "OTRF Security-Datasets",
+      "relevant_event_ids": {
+        "11": 10,
+        "4624": 8
+      },
+      "sha256": "daee42bbd9f7c6265e5614ce468ec868a399ee03877456dd01ec34e3e06479e7",
+      "visibility": []
+    },
+    {
+      "alerts": [
+        "silver_without_service_ticket"
+      ],
+      "commit": "d9d40ef123d2c87d5d3df28c96bcab4f0faccc87",
+      "event_count": 1179,
+      "id": "otrf-empire-rubeus-asktgt",
+      "labelled_behaviour": "Host export labelled RC4 TGT request (overpass-the-hash shape).",
+      "optional": [],
+      "project": "OTRF Security-Datasets",
+      "relevant_event_ids": {
+        "11": 10,
+        "4624": 7,
+        "4768": 1
+      },
+      "sha256": "a2ad97df3783fe2e911844111b3e4dabe0389502f52ea72525bb280b95e5394a",
+      "visibility": []
+    }
+  ]
+}

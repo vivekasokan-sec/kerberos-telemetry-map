@@ -1,0 +1,33 @@
+title: "DES ticket encryption type issued"
+id: b51a2415-6eab-5b24-934d-bf0379108974
+status: experimental
+description: "4768 or 4769 success with TicketEncryptionType 0x1 or 0x3."
+author: Vivek Asokan
+license: Apache-2.0
+date: 2026-12-15
+references:
+    - "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4768"
+    - "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4769"
+    - "https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/b3fa11e2-a878-4734-a9e2-2d77a5a06108"
+tags:
+    - detection.kerberos.weak_encryption
+falsepositives:
+    - "A remaining DES-only account or trust."
+level: high
+logsource:
+    product: windows
+    service: security
+detection:
+    selection_tgt:
+        EventID: 4768
+        Status: "0x0"
+        TicketEncryptionType:
+            - "0x1"
+            - "0x3"
+    selection_tgs:
+        EventID: 4769
+        Status: "0x0"
+        TicketEncryptionType:
+            - "0x1"
+            - "0x3"
+    condition: 1 of selection_*

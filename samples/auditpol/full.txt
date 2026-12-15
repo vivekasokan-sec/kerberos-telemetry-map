@@ -1,0 +1,14 @@
+System audit policy
+Category/Subcategory                      Setting
+Account Logon
+  Kerberos Service Ticket Operations                Success and Failure
+  Credential Validation                             Success and Failure
+  Kerberos Authentication Service                   Success and Failure
+Logon/Logoff
+  Logon                                             Success and Failure
+  Account Lockout                                   Success and Failure
+DS Access
+  Directory Service Changes                         Success and Failure
+  Directory Service Access                          Success and Failure
+Object Access
+  File System                                       No Auditing

@@ -1,0 +1,46 @@
+Operator: Vivek A
+Prompt: viveka@viveka-lab:~$
+Domain: viveka.lab (NetBIOS VIVEKA)
+Source: synthetic samples/cases.json
+
+viveka@viveka-lab:~$ python3 -m kerberos_telemetry_map evaluate --samples samples/cases.json
+
+Labelled sample score. Default posture is alert. Visibility and optional analytics are excluded.
+
+- Positives: 20
+- Detected: 20
+- Detection rate: 20/20 = 1.00000
+- Benign: 32
+- False positives: 7
+- False-positive rate: 7/32 = 0.21875
+- Blind spots: 7
+- Blind-spot hits: 0
+- Blind-spot hit rate: 0/7 = 0.00000
+
+False-positive case ids:
+- fp_authorized_asrep
+- fp_authorized_rbcd
+- fp_authorized_constrained
+- fp_collection_gap_tgt
+- fp_collection_gap_logon
+- fp_authorized_protocol_transition
+- fp_authorized_no_preauth_flag
+
+Reproduce:
+
+    python -m kerberos_telemetry_map evaluate --samples samples/cases.json
+
+Example event from pos_kerberoast_rc4 (synthetic, placeholder hash omitted):
+
+{
+  "EventID": 4769,
+  "Computer": "VIVEKA-DC.viveka.lab",
+  "EventData": {
+    "TargetUserName": "viveka.admin@viveka.lab",
+    "TargetDomainName": "VIVEKA",
+    "ServiceName": "HTTP/VIVEKA-FTS.viveka.lab",
+    "TicketEncryptionType": "0x17",
+    "Status": "0x0",
+    "IpAddress": "::ffff:203.0.113.10"
+  }
+}

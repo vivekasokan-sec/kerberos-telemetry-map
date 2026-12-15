@@ -1,0 +1,53 @@
+title: "RC4 service tickets for several services while AES keys exist"
+id: decdf91c-fbc8-5254-980e-ce06b1b86b20
+status: experimental
+description: "Within five minutes, one client address receives 4769 successes using RC4-HMAC (0x17) or RC4-HMAC-EXP (0x18) for at least three distinct services, the service is not krbtgt or a computer account, the caller is not a computer account, and ServiceAvailableKeys contains AES."
+author: Vivek Asokan
+license: Apache-2.0
+date: 2026-12-15
+references:
+    - "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4769"
+    - "https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/b3fa11e2-a878-4734-a9e2-2d77a5a06108"
+    - "https://attack.mitre.org/techniques/T1558/003/"
+    - "https://github.com/SigmaHQ/sigma-specification/blob/main/specification/sigma-correlation-rules-specification.md"
+tags:
+    - attack.credential_access
+    - attack.t1558.003
+falsepositives:
+    - "A legacy client that requests RC4 for several AES-capable services inside the window."
+level: medium
+correlation:
+    type: value_count
+    rules:
+        - rc4_downgrade_service_ticket
+    group-by:
+        - IpAddress
+    timespan: 5m
+    condition:
+        field: ServiceName
+        gte: 3
+---
+title: "RC4 service ticket while the service has an AES key"
+id: 7bcbb35c-869b-534c-807c-6a934cdbb093
+name: rc4_downgrade_service_ticket
+license: Apache-2.0
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: 4769
+        Status: "0x0"
+        TicketEncryptionType:
+            - "0x17"
+            - "0x18"
+        ServiceAvailableKeys|contains: AES
+    filter_krbtgt:
+        ServiceName|startswith: krbtgt
+    filter_computer_service:
+        ServiceName|endswith: '$'
+    filter_computer_caller:
+        TargetUserName|contains: '$@'
+    filter_computer_caller_sam:
+        TargetUserName|endswith: '$'
+    condition: selection and not 1 of filter_*

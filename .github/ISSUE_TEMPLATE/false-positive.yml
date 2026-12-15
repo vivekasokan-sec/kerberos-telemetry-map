@@ -1,0 +1,25 @@
+name: False positive
+description: An alert fired on a benign synthetic event
+title: "[false positive] "
+labels: ["false positive"]
+body:
+  - type: input
+    id: analytic
+    attributes:
+      label: Analytic id
+      description: For example `silver_without_service_ticket`.
+    validations:
+      required: true
+  - type: textarea
+    id: event
+    attributes:
+      label: Synthetic event
+      description: Paste a shortened event with placeholder names from viveka.lab. Do not paste a production log, a ticket, or a hash from a real domain.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why this should stay quiet
+    validations:
+      required: true

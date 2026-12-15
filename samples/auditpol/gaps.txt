@@ -1,0 +1,10 @@
+System audit policy
+Category/Subcategory                      Setting
+Account Logon
+  Kerberos Authentication Service                   Success
+  Kerberos Service Ticket Operations                No Auditing
+Logon/Logoff
+  Logon                                             No Auditing
+  Account Lockout                                   Failure
+DS Access
+  Directory Service Access                          Success
