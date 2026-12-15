@@ -4,7 +4,7 @@ Date of this run: 15 December 2026.
 
 ## Test lab
 
-Vivek A built a 3-machine lab: `VIVEKA-DC` (domain controller), `VIVEKA-FTS` (file server), and `VIVEKA-CL1` (client). They are Docker containers on one Docker bridge named `viveka-lab`. The domain controller is Samba, not Windows, so the lab writes no Windows Security events. The detection numbers later in this file come from synthetic JSON and from public datasets.
+I built a 3-machine lab: `VIVEKA-DC` (domain controller), `VIVEKA-FTS` (file server), and `VIVEKA-CL1` (client). They are Docker containers on one Docker bridge named `viveka-lab`. The domain controller is Samba, not Windows, so the lab writes no Windows Security events. The detection numbers later in this file come from synthetic JSON and from public datasets.
 
 | Name | Role | Image and version | What was configured |
 | --- | --- | --- | --- |
@@ -73,6 +73,35 @@ Command:
 python3 -m kerberos_telemetry_map evaluate --samples samples/cases.json
 ```
 
+## Labelled sample score
+
+<!-- metrics:begin -->
+Labelled sample score. Default posture is alert. Visibility and optional analytics are excluded.
+
+- Positives: 20
+- Detected: 20
+- Detection rate: 20/20 = 1.00000
+- Benign: 32
+- False positives: 7
+- False-positive rate: 7/32 = 0.21875
+- Blind spots: 7
+- Blind-spot hits: 0
+- Blind-spot hit rate: 0/7 = 0.00000
+
+False-positive case ids:
+- fp_authorized_asrep
+- fp_authorized_rbcd
+- fp_authorized_constrained
+- fp_collection_gap_tgt
+- fp_collection_gap_logon
+- fp_authorized_protocol_transition
+- fp_authorized_no_preauth_flag
+
+Reproduce:
+
+    python -m kerberos_telemetry_map evaluate --samples samples/cases.json
+<!-- metrics:end -->
+
 ## Public datasets
 
 Files are downloaded at verify time into `.cache/public-datasets/` and checked against the sha256 pins in `src/kerberos_telemetry_map/public_data.py`. They are not committed. EVTX-ATTACK-SAMPLES is GPL-3.0. OTRF Security-Datasets host exports are MIT. Each file is one case. Host names from those files are not copied here.
@@ -109,7 +138,7 @@ The credential-access host directory and the lateral-movement host directory at 
 
 `otrf-purplesharp-playbook-i` also matched the visibility analytic `forwarded_ticket_visibility`. No optional analytic fired on any file.
 
-### What was missed, and why
+### Per-capture notes
 
 `evtx-attack-samples-password-spray`. The file name says 4771. The file holds two 4771 events whose status is `0x00000018` (the same code as `0x18`) and nine 4768 events. Seven of those 4768 events are status `0x6`, which the catalog records as a note and does not alert on. Two 4768 events succeeded with AES (`0x12`) and preauthentication type 2, and they have no `AccountAvailableKeys`. Password guessing alerts at five failures for one account, so two failures stay under the threshold.
 

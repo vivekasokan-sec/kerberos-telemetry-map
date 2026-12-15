@@ -25,13 +25,7 @@ Published detection rules answer whether a log line matches a technique. This to
 
 ## Findings
 
-Labelled samples in `samples/cases.json`, scored 15 December 2026:
-
-- Detection: 20/20 = 1.00000
-- False positives: 7/32 = 0.21875
-- Blind-spot hits: 0/7 = 0.00000
-
-The 20/20 result is the shape of the synthetic samples. The full block is in [Known limits](#known-limits).
+Synthetic labelled samples in `samples/cases.json` (20 attack cases, 32 benign cases and 7 documented blind spots) were scored on 15 December 2026. The full score is in [VALIDATION.md](VALIDATION.md#labelled-sample-score).
 
 ![Labelled sample score on the viveka.lab prompt](docs/demo/evaluate.gif)
 
@@ -43,7 +37,7 @@ Prompt: viveka@viveka-lab:~$
 Domain: viveka.lab (NetBIOS VIVEKA)
 ```
 
-Vivek A built a 3-machine lab: `VIVEKA-DC`, `VIVEKA-FTS`, and `VIVEKA-CL1`, on DNS `viveka.lab`. Samba does not emit Windows Security events, so the numbers above are from the synthetic file. Rebuild steps are in [docs/lab-setup.md](docs/lab-setup.md). The run log is in [VALIDATION.md](VALIDATION.md).
+I built a 3-machine lab: `VIVEKA-DC`, `VIVEKA-FTS`, and `VIVEKA-CL1`, on DNS `viveka.lab`. Samba does not emit Windows Security events, so the numbers above are from the synthetic file. Rebuild steps are in [docs/lab-setup.md](docs/lab-setup.md). The run log is in [VALIDATION.md](VALIDATION.md).
 
 Eight pinned public captures were scored the same day. Each file is one case. Alerts below are the analytic id, or none.
 
@@ -58,7 +52,7 @@ Eight pinned public captures were scored the same day. Each file is one case. Al
 | `otrf-empire-over-pass-the-hash` | 10271 | 11=10, 4624=8 | `silver_without_service_ticket` |
 | `otrf-empire-rubeus-asktgt` | 1179 | 11=10, 4624=7, 4768=1 | `silver_without_service_ticket` |
 
-`otrf-purplesharp-playbook-i` also matched the visibility analytic `forwarded_ticket_visibility`. No optional analytic fired. The reason for each miss is in [VALIDATION.md](VALIDATION.md). Questions about a miss are in the [FAQ](docs/faq.md).
+`otrf-purplesharp-playbook-i` also matched the visibility analytic `forwarded_ticket_visibility`. No optional analytic fired. The reason each capture did or did not alert is in [VALIDATION.md](VALIDATION.md). Common questions are in the [FAQ](docs/faq.md).
 
 ## Quick start
 
@@ -96,7 +90,7 @@ Python 3.11 or newer. Confirmed here with Python 3.12.3. Type these from the rep
    python3 -m kerberos_telemetry_map evaluate --samples samples/cases.json
    ```
 
-   Expected: `Detection rate: 20/20 = 1.00000` and `False-positive rate: 7/32 = 0.21875`. Exit code 0. Read the seven false-positive ids in [false positives](docs/explained/false-positives.md).
+   Expected: the score block recorded in [VALIDATION.md](VALIDATION.md#labelled-sample-score) and exit code 0. How to read the benign-case results is in [docs/explained/false-positives.md](docs/explained/false-positives.md).
 
 5. Check a policy that left service-ticket failure auditing off.
 
@@ -136,38 +130,11 @@ Maps Kerberos events and fields to the techniques they can evidence, checks your
 
 [SigmaHQ](https://github.com/SigmaHQ/sigma) publishes an open rule collection under the Detection Rule License 1.1. No SigmaHQ rule text is included here.
 
-Product and project names are trademarks of their owners. They are used only to say what this tool reads, writes or relates to. This project is not affiliated with or endorsed by them.
-
 ## Known limits
 
-<!-- metrics:begin -->
-Labelled sample score. Default posture is alert. Visibility and optional analytics are excluded.
+The labelled sample score (`python -m kerberos_telemetry_map evaluate --samples samples/cases.json`) is recorded in [VALIDATION.md](VALIDATION.md#labelled-sample-score). The samples are synthetic, so the score describes agreement with those labels, not a rate on production logs.
 
-- Positives: 20
-- Detected: 20
-- Detection rate: 20/20 = 1.00000
-- Benign: 32
-- False positives: 7
-- False-positive rate: 7/32 = 0.21875
-- Blind spots: 7
-- Blind-spot hits: 0
-- Blind-spot hit rate: 0/7 = 0.00000
-
-False-positive case ids:
-- fp_authorized_asrep
-- fp_authorized_rbcd
-- fp_authorized_constrained
-- fp_collection_gap_tgt
-- fp_collection_gap_logon
-- fp_authorized_protocol_transition
-- fp_authorized_no_preauth_flag
-
-Reproduce:
-
-    python -m kerberos_telemetry_map evaluate --samples samples/cases.json
-<!-- metrics:end -->
-
-The RC4-downgrade and TGT-hash analytics did not fire on any pinned public capture. The silver-ticket check fired on all four OTRF host exports, because a Kerberos network logon was present and the matching 4769 was not in the same file. The reason for each miss is in [VALIDATION.md](VALIDATION.md).
+The RC4-downgrade and TGT-hash analytics did not fire on any pinned public capture. The silver-ticket check fired on all four OTRF host exports, because a Kerberos network logon was present and the matching 4769 was not in the same file. The reason each capture did or did not alert is in [VALIDATION.md](VALIDATION.md).
 
 `make verify` reruns lint, types, tests, the sample score, and the public-dataset check. CI runs [CodeQL](docs/explained/sarif.md).
 
@@ -183,6 +150,4 @@ The RC4-downgrade and TGT-hash analytics did not fire on any pinned public captu
 - [Analytics](docs/explained/analytics.md)
 - [Coverage matrix](docs/coverage-matrix.md)
 
-Built with AI assistance; designed, reviewed and validated by Vivek Asokan, security researcher and red teamer.
-
-Author: Vivek Asokan. License: Apache-2.0.
+License: Apache-2.0.

@@ -82,13 +82,13 @@ def test_each_alert_analytic_has_a_hit_and_a_miss() -> None:
     assert not quiet
 
 
-def test_readme_quotes_the_measured_block() -> None:
+def test_validation_quotes_the_measured_block() -> None:
     score = score_cases(load_cases(ROOT / "samples" / "cases.json"))
     block = render_metrics(score).rstrip("\n")
-    readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    assert "<!-- metrics:begin -->" in readme
-    assert block in readme
-    assert "python -m kerberos_telemetry_map evaluate --samples samples/cases.json" in readme
+    validation = (ROOT / "VALIDATION.md").read_text(encoding="utf-8")
+    assert "<!-- metrics:begin -->" in validation
+    assert block in validation
+    assert "python -m kerberos_telemetry_map evaluate --samples samples/cases.json" in validation
 
 
 def test_evaluate_command_prints_the_score(capsys: pytest.CaptureFixture[str]) -> None:

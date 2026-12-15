@@ -28,10 +28,6 @@ In event Table 4, `0x18` is RC4-HMAC-EXP. RC4-HMAC, etype 23, is `0x17`. A Windo
 
 `auditpol` shows the subcategory. The attribute also needs a write SACL. The export cannot show that SACL. The gap text on 5136 says so.
 
-## Who is the lab named for?
-
-The lab operator is Vivek A. The shell prompt in the demo is `viveka@viveka-lab:~$`. The domain is `viveka.lab`. The repository handle `vivekasokan-sec` is the author account and stays as it is.
-
 ## Are the sample hosts real?
 
 `VIVEKA-DC`, `VIVEKA-FTS`, and `VIVEKA-CL1` ran as containers. The other `VIVEKA-*` names in `samples/cases.json` are synthetic. Addresses in the samples are documentation ranges (`203.0.113.0/24` and the other TEST-NET ranges). Ticket hashes in the samples are placeholders.

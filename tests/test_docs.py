@@ -6,22 +6,14 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-CREDIT = (
-    "Built with AI assistance; designed, reviewed and validated by "
-    "Vivek Asokan, security researcher and red teamer."
-)
-
-
-def test_readme_names_the_lab_and_keeps_the_credit() -> None:
+def test_readme_names_the_lab() -> None:
     text = (ROOT / "README.md").read_text(encoding="utf-8")
-    assert CREDIT in text
     assert "viveka.lab" in text
-    assert "Vivek A built a 3-machine lab:" in text
+    assert "I built a 3-machine lab:" in text
     assert "lab.example" not in text
     assert "example.invalid" not in text
     assert "NOTICE" in text
     assert "THIRD_PARTY.md" in text
-    assert "Product and project names are trademarks of their owners." in text
     assert "ticket-hash fields added in 2025" not in text
     dated = ("14 January 2025", "January 14, 2025")
     for relative in (
@@ -51,5 +43,5 @@ def test_validation_lists_every_public_source() -> None:
         assert isinstance(alerts, list)
         for alert in alerts:
             assert alert in text
-    assert "Vivek A built a 3-machine lab:" in text
+    assert "I built a 3-machine lab:" in text
     assert "viveka.lab" in text

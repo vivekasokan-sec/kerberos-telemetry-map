@@ -1,4 +1,4 @@
-"""Fail when the evaluate output is missing from README.md."""
+"""Fail when the evaluate output is missing from VALIDATION.md."""
 
 from __future__ import annotations
 
@@ -8,11 +8,11 @@ from pathlib import Path
 
 def main() -> int:
     score = Path(sys.argv[1]).read_text(encoding="utf-8").rstrip("\n")
-    readme = Path(sys.argv[2]).read_text(encoding="utf-8")
-    if score not in readme:
-        print("README does not contain the evaluate output", file=sys.stderr)
+    validation = Path(sys.argv[2]).read_text(encoding="utf-8")
+    if score not in validation:
+        print("VALIDATION.md does not contain the evaluate output", file=sys.stderr)
         return 1
-    print("README score matches evaluate output")
+    print("VALIDATION.md score matches evaluate output")
     return 0
 
 
