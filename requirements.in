@@ -4,4 +4,4 @@ mypy==2.4.1
 python-evtx==0.8.1
 setuptools==84.2.1
 wheel==0.48.0
-build==1.4.0
+build==1.6.1
