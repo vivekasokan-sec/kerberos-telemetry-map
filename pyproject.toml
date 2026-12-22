@@ -24,7 +24,7 @@ dependencies = []
 dev = [
     "mypy==2.4.1",
     "pytest==9.2.0",
-    "ruff==0.17.7",
+    "ruff==0.17.8",
 ]
 validate = [
     "python-evtx==0.8.1",
