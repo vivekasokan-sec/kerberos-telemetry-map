@@ -1,6 +1,6 @@
 pytest==9.2.0
 ruff==0.17.7
-mypy==2.4.1
+mypy==2.5.0
 python-evtx==0.8.1
 setuptools==84.2.1
 wheel==0.48.0
