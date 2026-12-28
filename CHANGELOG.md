@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+## 0.1.1 - 2026-12-28
+
+- Updated the development dependencies `build` to 1.6.1, `mypy` to 2.5.0, and `ruff` to 0.17.8.
 - Docs and licence notices. `NOTICE` and `THIRD_PARTY.md` record the MITRE ATT&CK terms and the python-evtx licence. Emitted Sigma rules carry `license: Apache-2.0`.
 
 ## 0.1.0 - 2026-12-15
