@@ -25,6 +25,7 @@ jobs:
         run: python -m build --no-isolation
       - uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
         with:
+          upload-release-assets: false
           path: dist
           format: cyclonedx-json
           output-file: dist/sbom.cdx.json

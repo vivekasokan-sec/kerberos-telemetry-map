@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.1.2 - 2027-01-02
+
+- The release workflow keeps the generated SBOM as a workflow artifact without trying to attach it to a GitHub Release, so it works with the workflow's read-only token.
+- Refreshed requirements.lock to build 1.6.1, mypy 2.5.0, and ruff 0.17.8, matching requirements.in.
+
 ## 0.1.1 - 2026-12-28
 
 - Updated the development dependencies `build` to 1.6.1, `mypy` to 2.5.0, and `ruff` to 0.17.8.

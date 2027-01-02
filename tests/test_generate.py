@@ -24,7 +24,7 @@ def test_map_json_carries_citations(tmp_path: Path) -> None:
     write_artifacts(tmp_path, "map")
     document = json.loads((tmp_path / "data" / "telemetry_map.json").read_text(encoding="utf-8"))
     assert document["author"] == "Vivek Asokan"
-    assert document["version"] == "0.1.1"
+    assert document["version"] == "0.1.2"
     assert document["techniques"]
     assert document["analytics"]
     blob = json.dumps(document)

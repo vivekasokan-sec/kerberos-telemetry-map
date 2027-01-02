@@ -1,6 +1,6 @@
 """Kerberos technique to telemetry map."""
 
-__version__ = "0.1.1"
+__version__ = "0.1.2"
 
 AUTHORIZED_USE = (
     "Authorized use only. Use this tool on audit exports, detection content, and logs "

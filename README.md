@@ -82,7 +82,7 @@ Python 3.11 or newer. Confirmed here with Python 3.12.3. Type these from the rep
    python3 -m kerberos_telemetry_map --version
    ```
 
-   Expected: `kerberos-telemetry-map 0.1.1`.
+   Expected: `kerberos-telemetry-map 0.1.2`.
 
 4. Score the labelled samples. The samples are synthetic events for `viveka.lab`.
 
